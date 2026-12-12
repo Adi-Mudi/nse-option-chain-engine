@@ -43,6 +43,14 @@
       "area:tests"
     ]
   },
+  "designers": [
+    {
+      "id": "DESIGN",
+      "cli": "agy",
+      "model": "gemini-4-hydrogen-high",
+      "family": "gemini"
+    }
+  ],
   "spawn": {
     "start_timeout_ms": "240000"
   },

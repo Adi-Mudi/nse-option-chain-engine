@@ -5,6 +5,8 @@ __pycache__/
 .pytest_cache/
 .IDE_Plans/
 .venv/
+.fleet/registry.json
+.fleet/agy_audit.jsonl
 /store
 *.db
 *.db-wal
