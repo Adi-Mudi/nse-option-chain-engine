@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NSE Option Chain — Institutional Wireframe</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed": "#0d1c2e",
+            "surface-bright": "#f7f9ff",
+            "error-container": "#ffdad6",
+            "primary-fixed": "#dae2fd",
+            "on-primary-fixed-variant": "#3f465c",
+            "on-tertiary-container": "#98805d",
+            "secondary-container": "#d5e3fc",
+            "on-secondary-fixed-variant": "#3a485b",
+            "surface-variant": "#dae3f0",
+            "background": "#f7f9ff",
+            "error": "#ba1a1a",
+            "inverse-on-surface": "#e8f2fe",
+            "on-error": "#ffffff",
+            "on-surface": "#131d25",
+            "tertiary": "#000000",
+            "tertiary-container": "#271901",
+            "inverse-primary": "#bec6e0",
+            "surface": "#f7f9ff",
+            "on-tertiary": "#ffffff",
+            "on-primary-fixed": "#131b2e",
+            "on-surface-variant": "#45464d",
+            "on-tertiary-fixed-variant": "#574425",
+            "secondary-fixed": "#d5e3fc",
+            "primary-container": "#131b2e",
+            "surface-tint": "#565e74",
+            "surface-container": "#e5effb",
+            "on-primary-container": "#7c839b",
+            "surface-container-high": "#dfe9f5",
+            "secondary-fixed-dim": "#b9c7df",
+            "on-background": "#131d25",
+            "primary-fixed-dim": "#bec6e0",
+            "outline-variant": "#c6c6cd",
+            "surface-dim": "#d1dbe7",
+            "on-secondary-container": "#57657a",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#ecf4ff",
+            "inverse-surface": "#28313b",
+            "outline": "#76777d",
+            "tertiary-fixed-dim": "#dec29a",
+            "on-primary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "primary": "#000000",
+            "on-tertiary-fixed": "#271901",
+            "secondary": "#515f74",
+            "surface-container-highest": "#dae3f0",
+            "tertiary-fixed": "#fcdeb5",
+            "on-secondary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Inter"],
+            "label-sm": ["JetBrains Mono"],
+            "headline-lg-mobile": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-md": ["JetBrains Mono"],
+            "label-lg": ["Inter"],
+            "headline-lg": ["Inter"],
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "title-lg": ["Inter"]
+          },
+          "fontSize": {
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body-md text-body-md antialiased selection:bg-surface-container-highest">
+<!-- 1. HEADER ZONE (56px fixed height, full width, bottom 1px border, #FFFFFF surface) -->
+<header class="fixed top-0 left-0 w-full h-14 z-50 flex justify-between items-center px-6 bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline">
+<!-- Left Slot: Brand + Symbol Identifier + Spot Readout -->
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-3">
+<span class="text-title-md font-title-md font-bold tracking-tight text-primary dark:text-inverse-primary">NSE Option Chain</span>
+<div class="flex items-center gap-2 px-2.5 py-1 bg-surface-container-low border border-outline-variant rounded-lg">
+<span class="w-2 h-2 rounded-full bg-outline inline-block"></span>
+<span class="font-label-md text-label-md text-on-surface">[SYMBOL] NIFTY</span>
+</div>
+</div>
+<!-- Center-left slot: Spot Price readout block -->
+<div class="flex items-center gap-2 px-3 py-1 bg-surface-container-lowest border border-outline-variant rounded-lg"><span class="font-label-sm text-label-sm text-on-surface-variant">SPOT</span><span class="font-label-md text-label-md font-bold text-primary tabular-nums">24,850.25</span></div>
+<!-- Navigation Links -->
+<nav class="hidden md:flex items-center gap-5 ml-2">
+<a class="font-label-md text-label-md text-primary dark:text-inverse-primary border-b-2 border-primary dark:border-inverse-primary pb-1 transition-all duration-150" href="#">Option Chain</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface px-1.5 py-0.5 rounded transition-all duration-150" href="#">FII/DII</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface px-1.5 py-0.5 rounded transition-all duration-150" href="#">OI Analysis</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface px-1.5 py-0.5 rounded transition-all duration-150" href="#">Strategy Builder</a>
+</nav>
+</div>
+<!-- Right Slot: Timestamp + Manual Refresh + Trailing Actions + Avatar -->
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2 px-2.5 py-1 bg-surface-container-low border border-outline-variant rounded-lg">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums" id="last-updated">fetched_at: 14:00:00 IST</span>
+<button class="flex items-center justify-center w-6 h-6 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface active:scale-95 transition-all duration-150" id="refresh-btn" title="Manual Refresh" type="button">
+<span class="material-symbols-outlined text-[16px]">refresh</span>
+</button>
+</div>
+<button aria-label="notifications" class="flex items-center justify-center w-8 h-8 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]">notifications</span>
+</button>
+<button aria-label="settings" class="flex items-center justify-center w-8 h-8 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+</button>
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest border border-outline-variant flex items-center justify-center" title="Institutional Trader Avatar">
+<span class="font-label-sm text-label-sm text-on-surface-variant">IT</span>
+</div>
+</div>
+</header>
+<!-- MAIN WORKSPACE CONTAINER (1440px max, 16px outer gutter, 12px vertical rhythm) -->
+<main class="pt-14 pb-8 min-h-screen flex flex-col max-w-[1440px] mx-auto px-4 gap-3">
+<!-- 2. CONTROLS ZONE (48px height, full width, #F1F5F9 / surface-container-low bar, 1px border) -->
+<section class="mt-3 h-12 w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 flex items-center justify-between">
+<!-- Left Group: Expiry Dropdown + Strike Range Segmented Control -->
+<div class="flex items-center gap-4">
+<button class="h-8 px-3 bg-surface-container-lowest border border-outline-variant rounded-lg flex items-center gap-2 font-label-md text-label-md text-on-surface hover:border-outline active:scale-95 transition-all duration-150" type="button"><span>[Expiry: 18-Dec-2026 ▼]</span></button><span class="font-label-sm text-label-sm text-on-surface-variant">Client-side filter</span>
+<div aria-label="Strike Range Filter" class="h-8 p-0.5 bg-surface-container-lowest border border-outline-variant rounded-lg flex items-center" role="group">
+<button class="range-btn h-full px-3 rounded bg-primary text-on-primary font-label-md text-label-md transition-all duration-150" data-range="10" type="button">±10 Strikes</button>
+<button class="range-btn h-full px-3 rounded text-on-surface-variant hover:bg-surface-container font-label-md text-label-md transition-all duration-150" data-range="20" type="button">±20</button>
+<button class="range-btn h-full px-3 rounded text-on-surface-variant hover:bg-surface-container font-label-md text-label-md transition-all duration-150" data-range="all" type="button">All</button>
+</div>
+</div>
+<!-- Right Group: Center ATM Button + Support/Resistance Legend Pills -->
+<div class="flex items-center gap-3">
+<button class="h-8 px-3 bg-surface-container-lowest border border-outline-variant rounded-lg flex items-center gap-1.5 font-label-md text-label-md text-on-surface hover:border-outline active:scale-95 transition-all duration-150" id="center-atm-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">center_focus_strong</span>
+<span>[Center ATM]</span>
+</button>
+<div class="flex items-center gap-2">
+<span class="h-7 px-2.5 bg-surface-container-lowest border border-dashed border-outline rounded flex items-center font-label-sm text-label-sm text-on-surface-variant">[R: Max CE OI]</span>
+<span class="h-7 px-2.5 bg-surface-container-lowest border border-dashed border-outline rounded flex items-center font-label-sm text-label-sm text-on-surface-variant">[S: Max PE OI]</span>
+</div>
+</div>
+</section>
+<!-- 3. CHAIN TABLE ZONE (main scrollable workspace, full-width bordered grid, 1440px container) -->
+<section class="flex-1 bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col">
+<!-- Symmetric 3-Part Header Banner -->
+<div class="flex w-full border-b border-outline-variant bg-surface-container-low">
+<!-- Left Wing Banner (44%) -->
+<div class="w-[44%] py-2 px-4 border-r border-outline-variant flex items-center justify-between">
+<span class="font-label-md text-label-md font-bold text-primary">CALLS (CE)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">ITM: ABOVE SPOT • OTM: BELOW SPOT</span>
+</div>
+<!-- Center Spine Banner (12%) -->
+<div class="w-[12%] py-2 px-2 border-r border-outline-variant flex items-center justify-center bg-surface-container">
+<span class="font-label-md text-label-md font-bold text-primary">STRIKE</span>
+</div>
+<!-- Right Wing Banner (44%) -->
+<div class="w-[44%] py-2 px-4 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">OTM: ABOVE SPOT • ITM: BELOW SPOT</span>
+<span class="font-label-md text-label-md font-bold text-primary">PUTS (PE)</span>
+</div>
+</div>
+<!-- Column Subheaders -->
+<div class="flex w-full border-b border-outline-variant bg-surface-container-low"><div class="w-[44%] grid grid-cols-7 border-r border-outline-variant"><div class="py-2 px-2 text-right font-label-sm text-label-sm text-on-surface-variant border-r border-outline-variant">OI + Bar</div><div class="py-2 px-2 text-right font-label-sm text-label-sm text-on-surface-variant border-r border-outline-variant">OI Chg</div><div class="py-2 px-2 text-right font-label-sm text-label-sm text-on-surface-variant border-r border-outline-variant">Vol</div><div class="py-2 px-2 text-right font-label-sm text-label-sm text-on-surface-variant border-r border-outline-variant">IV %</div><div class="py-2 px-2 text-right font-label-sm text-label-sm text-on-surface-variant border-r border-outline-variant">Bid (Qty)</div><div class="py-2 px-2 text-right font-label-sm text-label-sm text-on-surface-variant border-r border-outline-variant">Ask (Qty)</div><div class="py-2 px-2 text-right font-label-sm text-label-sm text-on-surface-variant">LTP</div></div><div class="w-[12%] py-2 px-2 text-center font-label-sm text-label-sm text-on-surface-variant border-r border-outline-variant bg-surface-container">PRICE</div><div class="w-[44%] grid grid-cols-7"><div class="py-2 px-2 text-left font-label-sm text-label-sm text-on-surface-variant border-r border-outline-variant">LTP</div><div class="py-2 px-2 text-left font-label-sm text-label-sm text-on-surface-variant border-r border-outline-variant">Bid (Qty)</div><div class="py-2 px-2 text-left font-label-sm text-label-sm text-on-surface-variant border-r border-outline-variant">Ask (Qty)</div><div class="py-2 px-2 text-left font-label-sm text-label-sm text-on-surface-variant border-r border-outline-variant">IV %</div><div class="py-2 px-2 text-left font-label-sm text-label-sm text-on-surface-variant border-r border-outline-variant">Vol</div><div class="py-2 px-2 text-left font-label-sm text-label-sm text-on-surface-variant border-r border-outline-variant">OI Chg</div><div class="py-2 px-2 text-left font-label-sm text-label-sm text-on-surface-variant">OI + Bar</div></div></div>
+<!-- Scrollable 14 Strike Rows -->
+<div class="divide-y divide-outline-variant overflow-y-auto" id="chain-rows"><div class="flex w-full h-9 items-stretch"><div class="w-[44%] grid grid-cols-7 border-r border-outline-variant bg-surface-container-low"><div class="px-2 flex items-center justify-end gap-1.5 border-r border-outline-variant"><div class="w-8 h-2 bg-surface-container-highest rounded-sm overflow-hidden flex justify-end"><div class="w-3 bg-outline-variant h-full"></div></div><span class="font-label-sm text-label-sm text-on-surface tabular-nums">1.24L</span></div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">-12,400</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">42.1K</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">13.42</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">364.10 (150)</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">364.80 (200)</div><div class="px-2 flex items-center justify-end font-label-md text-label-md text-on-surface tabular-nums">364.50</div></div><div class="w-[12%] flex items-center justify-center font-label-md text-label-md font-semibold text-primary bg-surface-container border-r border-outline-variant tabular-nums">24,700</div><div class="w-[44%] grid grid-cols-7 bg-surface-container-lowest border border-dashed border-outline"><div class="px-2 flex items-center justify-start font-label-md text-label-md text-on-surface tabular-nums border-r border-outline-variant">92.15</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">92.00 (300)</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">92.30 (250)</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">13.40</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">1.85L</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">+1.42L</div><div class="px-2 flex items-center justify-start gap-1.5"><span class="font-label-sm text-label-sm font-bold text-primary tabular-nums">12.8L</span><div class="w-8 h-2 bg-surface-container-highest rounded-sm overflow-hidden"><div class="w-8 bg-outline h-full"></div></div></div></div></div><div class="flex w-full h-9 items-stretch"><div class="w-[44%] grid grid-cols-7 border-r border-outline-variant bg-surface-container-low"><div class="px-2 flex items-center justify-end gap-1.5 border-r border-outline-variant"><div class="w-8 h-2 bg-surface-container-highest rounded-sm overflow-hidden flex justify-end"><div class="w-4 bg-outline-variant h-full"></div></div><span class="font-label-sm text-label-sm text-on-surface tabular-nums">2.65L</span></div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">+12,400</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">68.4K</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">12.54</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">190.10 (100)</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">190.60 (150)</div><div class="px-2 flex items-center justify-end font-label-md text-label-md text-on-surface tabular-nums">190.40</div></div><div class="w-[12%] flex items-center justify-center font-label-md text-label-md font-semibold text-primary bg-surface-container border-r border-outline-variant tabular-nums">24,750</div><div class="w-[44%] grid grid-cols-7 bg-surface-container-lowest"><div class="px-2 flex items-center justify-start font-label-md text-label-md text-on-surface tabular-nums border-r border-outline-variant">116.80</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">116.50 (200)</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">117.00 (150)</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">13.18</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">2.10L</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">+94,200</div><div class="px-2 flex items-center justify-start gap-1.5"><span class="font-label-sm text-label-sm text-on-surface tabular-nums">9.12L</span><div class="w-8 h-2 bg-surface-container-highest rounded-sm overflow-hidden"><div class="w-6 bg-outline-variant h-full"></div></div></div></div></div><div class="flex w-full h-9 items-stretch"><div class="w-[44%] grid grid-cols-7 border-r border-outline-variant bg-surface-container-low"><div class="px-2 flex items-center justify-end gap-1.5 border-r border-outline-variant"><div class="w-8 h-2 bg-surface-container-highest rounded-sm overflow-hidden flex justify-end"><div class="w-5 bg-outline-variant h-full"></div></div><span class="font-label-sm text-label-sm text-on-surface tabular-nums">5.80L</span></div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">+34,500</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">1.12L</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">12.15</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">118.20 (250)</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">118.60 (300)</div><div class="px-2 flex items-center justify-end font-label-md text-label-md text-on-surface tabular-nums">118.40</div></div><div class="w-[12%] flex items-center justify-center font-label-md text-label-md font-semibold text-primary bg-surface-container border-r border-outline-variant tabular-nums">24,800</div><div class="w-[44%] grid grid-cols-7 bg-surface-container-lowest"><div class="px-2 flex items-center justify-start font-label-md text-label-md text-on-surface tabular-nums border-r border-outline-variant">178.20</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">178.00 (150)</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">178.50 (200)</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">12.74</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">1.45L</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">+72,100</div><div class="px-2 flex items-center justify-start gap-1.5"><span class="font-label-sm text-label-sm text-on-surface tabular-nums">8.20L</span><div class="w-8 h-2 bg-surface-container-highest rounded-sm overflow-hidden"><div class="w-5 bg-outline-variant h-full"></div></div></div></div></div><div class="flex w-full h-7 items-center bg-surface-container-highest border-y-2 border-outline" id="spot-divider"><div class="w-[44%] px-4 flex justify-end"><span class="font-label-sm text-label-sm text-on-surface-variant">▲ CALLS ITM</span></div><div class="w-[12%] flex items-center justify-center bg-primary text-on-primary h-full"><span class="font-label-sm text-label-sm font-bold tabular-nums">SPOT 24,850.25</span></div><div class="w-[44%] px-4 flex justify-start"><span class="font-label-sm text-label-sm text-on-surface-variant">PUTS ITM ▼</span></div></div><div class="flex w-full h-9 items-stretch"><div class="w-[44%] grid grid-cols-7 border-r border-outline-variant bg-surface-container-lowest"><div class="px-2 flex items-center justify-end gap-1.5 border-r border-outline-variant"><div class="w-8 h-2 bg-surface-container-highest rounded-sm overflow-hidden flex justify-end"><div class="w-5 bg-outline-variant h-full"></div></div><span class="font-label-sm text-label-sm text-on-surface tabular-nums">4.92L</span></div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">+42,100</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">95.2K</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">— (null placeholder, never 0)</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">88.40 (400)</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">88.80 (350)</div><div class="px-2 flex items-center justify-end font-label-md text-label-md text-on-surface tabular-nums">88.60</div></div><div class="w-[12%] flex items-center justify-center font-label-md text-label-md font-semibold text-primary bg-surface-container border-r border-outline-variant tabular-nums">24,900</div><div class="w-[44%] grid grid-cols-7 bg-surface-container-low"><div class="px-2 flex items-center justify-start font-label-md text-label-md text-on-surface tabular-nums border-r border-outline-variant">214.50</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">214.10 (100)</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">214.80 (150)</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">12.52</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">64.3K</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">+18,400</div><div class="px-2 flex items-center justify-start gap-1.5"><span class="font-label-sm text-label-sm text-on-surface tabular-nums">3.85L</span><div class="w-8 h-2 bg-surface-container-highest rounded-sm overflow-hidden"><div class="w-4 bg-outline-variant h-full"></div></div></div></div></div><div class="flex w-full h-9 items-stretch"><div class="w-[44%] grid grid-cols-7 border-r border-outline-variant bg-surface-container-lowest"><div class="px-2 flex items-center justify-end gap-1.5 border-r border-outline-variant"><div class="w-8 h-2 bg-surface-container-highest rounded-sm overflow-hidden flex justify-end"><div class="w-6 bg-outline-variant h-full"></div></div><span class="font-label-sm text-label-sm text-on-surface tabular-nums">8.14L</span></div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">+68,400</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">1.34L</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">11.82</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">63.00 (500)</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">63.40 (450)</div><div class="px-2 flex items-center justify-end font-label-md text-label-md text-on-surface tabular-nums">63.20</div></div><div class="w-[12%] flex items-center justify-center font-label-md text-label-md font-semibold text-primary bg-surface-container border-r border-outline-variant tabular-nums">24,950</div><div class="w-[44%] grid grid-cols-7 bg-surface-container-low"><div class="px-2 flex items-center justify-start font-label-md text-label-md text-on-surface tabular-nums border-r border-outline-variant">254.10</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">253.80 (150)</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">254.50 (200)</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">12.35</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">41.2K</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">-6,200</div><div class="px-2 flex items-center justify-start gap-1.5"><span class="font-label-sm text-label-sm text-on-surface tabular-nums">2.90L</span><div class="w-8 h-2 bg-surface-container-highest rounded-sm overflow-hidden"><div class="w-3 bg-outline-variant h-full"></div></div></div></div></div><div class="flex w-full h-9 items-stretch"><div class="w-[44%] grid grid-cols-7 border-r border-outline-variant bg-surface-container-lowest border border-dashed border-outline"><div class="px-2 flex items-center justify-end gap-1.5 border-r border-outline-variant"><div class="w-8 h-2 bg-surface-container-highest rounded-sm overflow-hidden flex justify-end"><div class="w-8 bg-outline h-full"></div></div><span class="font-label-sm text-label-sm font-bold text-primary tabular-nums">14.2L</span></div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">+1.85L</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">2.45L</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">11.55</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">27.20 (600)</div><div class="px-2 flex items-center justify-end font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">27.60 (550)</div><div class="px-2 flex items-center justify-end font-label-md text-label-md text-on-surface tabular-nums">27.40</div></div><div class="w-[12%] flex items-center justify-center font-label-md text-label-md font-semibold text-primary bg-surface-container border-r border-outline-variant tabular-nums">25,000</div><div class="w-[44%] grid grid-cols-7 bg-surface-container-low"><div class="px-2 flex items-center justify-start font-label-md text-label-md text-on-surface tabular-nums border-r border-outline-variant">341.00</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">340.50 (100)</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">341.40 (150)</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">12.04</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">28.4K</div><div class="px-2 flex items-center justify-start font-label-sm text-label-sm text-on-surface-variant tabular-nums border-r border-outline-variant">-14,200</div><div class="px-2 flex items-center justify-start gap-1.5"><span class="font-label-sm text-label-sm text-on-surface tabular-nums">1.42L</span><div class="w-8 h-2 bg-surface-container-highest rounded-sm overflow-hidden"><div class="w-2 bg-outline-variant h-full"></div></div></div></div></div></div>
+</section>
+</main>
+<!-- 4. STATUS FOOTER ZONE (32px sticky bottom bar, top 1px border, #FFFFFF / surface-container-low) -->
+<footer class="fixed bottom-0 left-0 w-full h-8 z-50 flex justify-between items-center px-6 bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline">
+<div class="flex items-center gap-4">
+<span class="font-label-sm text-label-sm text-primary dark:text-inverse-primary">NSE LIVE FEED • LATENCY 12ms • 15:29:59 IST</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">GET /chain/NIFTY • Polling 10s • No-Store Snapshot</span>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface tabular-nums">
+      Total CE OI: — | Total PE OI: — | PCR: —
+    </div>
+<div class="flex items-center gap-4">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Press C to center ATM</span>
+<div class="flex items-center gap-3">
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150" href="#">System Status</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150" href="#">API Docs</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150" href="#">Risk Disclosure</a>
+</div>
+</div>
+</footer>
+<script>
+    const rangeButtons = document.querySelectorAll('.range-btn');
+    rangeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        rangeButtons.forEach((b) => {
+          b.classList.remove('bg-primary', 'text-on-primary');
+          b.classList.add('text-on-surface-variant', 'hover:bg-surface-container');
+        });
+        btn.classList.add('bg-primary', 'text-on-primary');
+        btn.classList.remove('text-on-surface-variant', 'hover:bg-surface-container');
+      });
+    });
+
+    const centerAtm = () => {
+      const divider = document.getElementById('spot-divider');
+      if (divider) {
+        divider.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    };
+
+    document.getElementById('center-atm-btn')?.addEventListener('click', centerAtm);
+    document.addEventListener('keydown', (e) => {
+      if ((e.key === 'c' || e.key === 'C') && document.activeElement.tagName !== 'INPUT') {
+        centerAtm();
+      }
+    });
+
+    document.getElementById('refresh-btn')?.addEventListener('click', () => {
+      const el = document.getElementById('last-updated');
+      if (el) {
+        const now = new Date();
+        el.textContent = `Updated ${now.toTimeString().slice(0, 8)} IST`;
+      }
+    });
+  </script>
+</body></html>

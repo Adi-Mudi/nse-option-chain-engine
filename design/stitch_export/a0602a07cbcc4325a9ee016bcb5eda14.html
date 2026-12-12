@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NSE Option Chain Engine — Global Components &amp; Atomic Elements (Phases 3 &amp; 4)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-primary": "#bec6e0",
+            "on-tertiary-container": "#98805d",
+            "tertiary-fixed": "#fcdeb5",
+            "outline-variant": "#c6c6cd",
+            "error": "#ba1a1a",
+            "on-secondary-fixed": "#0d1c2e",
+            "on-surface-variant": "#45464d",
+            "on-primary": "#ffffff",
+            "tertiary": "#000000",
+            "surface-tint": "#565e74",
+            "inverse-on-surface": "#e8f2fe",
+            "surface-dim": "#d1dbe7",
+            "inverse-surface": "#28313b",
+            "on-secondary-fixed-variant": "#3a485b",
+            "secondary": "#515f74",
+            "surface-container-lowest": "#ffffff",
+            "secondary-fixed": "#d5e3fc",
+            "surface": "#f7f9ff",
+            "outline": "#76777d",
+            "on-background": "#131d25",
+            "surface-container-low": "#ecf4ff",
+            "primary": "#000000",
+            "surface-bright": "#f7f9ff",
+            "on-primary-fixed": "#131b2e",
+            "on-secondary-container": "#57657a",
+            "on-error": "#ffffff",
+            "surface-container": "#e5effb",
+            "tertiary-container": "#271901",
+            "surface-variant": "#dae3f0",
+            "on-tertiary-fixed": "#271901",
+            "on-secondary": "#ffffff",
+            "on-tertiary-fixed-variant": "#574425",
+            "primary-fixed-dim": "#bec6e0",
+            "error-container": "#ffdad6",
+            "on-primary-container": "#7c839b",
+            "primary-fixed": "#dae2fd",
+            "secondary-fixed-dim": "#b9c7df",
+            "secondary-container": "#d5e3fc",
+            "surface-container-highest": "#dae3f0",
+            "tertiary-fixed-dim": "#dec29a",
+            "on-error-container": "#93000a",
+            "on-primary-fixed-variant": "#3f465c",
+            "background": "#f7f9ff",
+            "on-surface": "#131d25",
+            "on-tertiary": "#ffffff",
+            "surface-container-high": "#dfe9f5",
+            "primary-container": "#131b2e"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Inter"],
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "title-lg": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-sm": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "label-md": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen">
+<!-- TopNavBar -->
+<header class="fixed top-0 left-0 w-full h-14 z-50 flex justify-between items-center px-6 bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline">
+<div class="flex items-center gap-8">
+<a class="text-title-md font-title-md text-primary dark:text-inverse-primary tracking-tight font-bold" href="#">NSE Option Chain</a>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-label-md font-label-md text-primary dark:text-inverse-primary border-b-2 border-primary dark:border-inverse-primary pb-1 active:scale-95 transition-all duration-150" href="#">Option Chain</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface px-2 py-1 rounded-lg active:scale-95 transition-all duration-150" href="#">FII/DII</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface px-2 py-1 rounded-lg active:scale-95 transition-all duration-150" href="#">OI Analysis</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface px-2 py-1 rounded-lg active:scale-95 transition-all duration-150" href="#">Strategy Builder</a>
+</nav>
+</div>
+<div class="flex items-center gap-3">
+<div class="hidden sm:flex items-center bg-surface border border-outline-variant rounded-lg px-2.5 py-1 gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-base" data-icon="search">search</span>
+<input class="bg-transparent border-none p-0 text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant focus:ring-0 w-36" placeholder="Search symbol..." type="text"/>
+</div>
+<button aria-label="notifications" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="notifications">notifications</span>
+</button>
+<button aria-label="settings" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="settings">settings</span>
+</button>
+<div class="w-7 h-7 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center overflow-hidden" title="Institutional Trader Avatar">
+<span class="font-label-sm text-label-sm text-on-surface-variant">IT</span>
+</div>
+</div>
+</header>
+<!-- Main Documentation Board -->
+<main class="pt-20 pb-14 px-6 max-w-[1440px] mx-auto space-y-6">
+<!-- Page Header -->
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-outline-variant">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<span class="px-2 py-0.5 rounded-lg bg-surface-container border border-outline-variant font-label-sm text-label-sm text-on-surface-variant">SPECIFICATION SHEET v1.4</span>
+<span class="px-2 py-0.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-sm text-label-sm text-on-surface-variant">1440×900 DESKTOP</span>
+</div>
+<h1 class="font-headline-md text-headline-md text-on-surface">NSE Option Chain Engine — Global Components &amp; Atomic Elements (Phases 3 &amp; 4)</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Light Theme • High-Contrast Tabular Numbers • Web App Only</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">GRID: 12-COL FLUID</span>
+<span class="text-outline-variant">•</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">ELEVATION: FLAT 1PX</span>
+</div>
+</section>
+<!-- SECTION A — PHASE 3 GLOBAL COMPONENTS -->
+<section class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface">Section A — Phase 3 Global Components</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">6 SPECIMEN CARDS • 2×3 GRID</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+<!-- Card 1: Header Bar -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-4">
+<div class="flex items-center justify-between border-b border-outline-variant pb-2">
+<span class="font-label-md text-label-md text-on-surface">01 / Header Bar</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">GLOBAL SHELL</span>
+</div>
+<div class="bg-surface border border-outline-variant rounded-lg p-3 space-y-3"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2"><span class="font-title-md text-title-md text-on-surface">NIFTY</span><span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg border font-label-sm text-label-sm" style="background-color: #DCFCE7; border-color: #16A34A; color: #16A34A;"><span class="w-1.5 h-1.5 rounded-full" style="background-color: #16A34A;"></span>LIVE</span></div><div class="px-2 py-1 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-md text-label-md tabular-nums text-on-surface">SPOT 24,850.25</div></div><div class="flex items-center justify-between pt-2 border-t border-outline-variant"><span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">14:00:00 IST</span><div class="flex items-center gap-2"><span class="px-1.5 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant">10s poll</span><button class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-sm text-label-sm text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150" type="button"><span class="material-symbols-outlined text-sm" data-icon="refresh">refresh</span>Refresh</button></div></div></div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Docked top bar with live feed indicator, spot price badge, and manual refresh trigger.</p>
+</div>
+<!-- Card 2: Expiry Selector & Range Filter -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-4">
+<div class="flex items-center justify-between border-b border-outline-variant pb-2">
+<span class="font-label-md text-label-md text-on-surface">02 / Expiry Selector &amp; Range Filter</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">TOOLBAR</span>
+</div>
+<div class="bg-surface border border-outline-variant rounded-lg p-3 space-y-3"><div class="flex items-center justify-between gap-2"><button class="inline-flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-md text-label-md text-on-surface" type="button"><span>Expiry: 18-Dec-2026</span><span class="text-on-surface-variant">▼</span></button><div class="inline-flex rounded-lg border border-outline-variant bg-surface-container-lowest p-0.5"><button class="px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm" type="button">±10</button><button class="px-2 py-0.5 rounded font-label-sm text-label-sm text-on-surface-variant hover:bg-surface-container" type="button">±20</button><button class="px-2 py-0.5 rounded font-label-sm text-label-sm text-on-surface-variant hover:bg-surface-container" type="button">All</button></div></div><div class="flex items-center gap-1.5 flex-wrap"><button class="px-2.5 py-1 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm" type="button">18-Dec-2026</button><button class="px-2.5 py-1 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:bg-surface-container" type="button">24-Dec-2026</button><button class="px-2.5 py-1 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-sm text-label-sm text-on-surface-variant hover:bg-surface-container" type="button">31-Dec-2026</button></div></div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Contract expiry dropdown, quick-select date pills, and strike range segmentation.</p>
+</div>
+<!-- Card 3: Chain Table Shell & Spot Divider -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-4">
+<div class="flex items-center justify-between border-b border-outline-variant pb-2">
+<span class="font-label-md text-label-md text-on-surface">03 / Chain Table Shell &amp; Spot Divider</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">DATA GRID</span>
+</div>
+<div class="border border-outline-variant rounded-lg overflow-hidden bg-surface-container-lowest"><div style="overflow-x: auto;"><table class="w-full text-center font-label-sm text-label-sm tabular-nums" style="border-collapse: collapse; min-width: 680px;"><thead><tr class="bg-surface-container-low border-b border-outline-variant text-on-surface-variant"><th class="py-1 px-1.5">OI</th><th class="py-1 px-1.5">OI Chg</th><th class="py-1 px-1.5">Vol</th><th class="py-1 px-1.5">IV %</th><th class="py-1 px-1.5">Bid (Qty)</th><th class="py-1 px-1.5">Ask (Qty)</th><th class="py-1 px-1.5">LTP</th><th class="py-1 px-2 border-x border-outline-variant text-on-surface font-semibold">STRIKE</th><th class="py-1 px-1.5">LTP</th><th class="py-1 px-1.5">Bid (Qty)</th><th class="py-1 px-1.5">Ask (Qty)</th><th class="py-1 px-1.5">IV %</th><th class="py-1 px-1.5">Vol</th><th class="py-1 px-1.5">OI Chg</th><th class="py-1 px-1.5">OI</th></tr></thead><tbody><tr class="border-b border-outline-variant"><td class="py-1 px-1.5" style="background-color: #FEF9E7;">42.1L</td><td class="py-1 px-1.5" style="background-color: #FEF9E7; color: #16A34A;">+3.2L</td><td class="py-1 px-1.5" style="background-color: #FEF9E7;">1.8L</td><td class="py-1 px-1.5" style="background-color: #FEF9E7;">12.4</td><td class="py-1 px-1.5" style="background-color: #FEF9E7;">184.0 (75)</td><td class="py-1 px-1.5" style="background-color: #FEF9E7;">184.5 (150)</td><td class="py-1 px-1.5 font-semibold" style="background-color: #FEF9E7;">184.20</td><td class="py-1 px-2 border-x border-outline-variant font-semibold text-on-surface bg-surface-container-low">24,800</td><td class="py-1 px-1.5 font-semibold">92.45</td><td class="py-1 px-1.5">92.1 (225)</td><td class="py-1 px-1.5">92.6 (150)</td><td class="py-1 px-1.5">13.1</td><td class="py-1 px-1.5">2.4L</td><td class="py-1 px-1.5" style="color: #DC2626;">-1.1L</td><td class="py-1 px-1.5">68.4L</td></tr><tr><td class="py-1 bg-surface-container border-b border-outline-variant" colspan="15"><span class="px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm tabular-nums">SPOT 24,850.25</span></td></tr><tr><td class="py-1 px-1.5">31.5L</td><td class="py-1 px-1.5" style="color: #16A34A;">+5.4L</td><td class="py-1 px-1.5">2.1L</td><td class="py-1 px-1.5">12.9</td><td class="py-1 px-1.5">112.5 (150)</td><td class="py-1 px-1.5">113.0 (75)</td><td class="py-1 px-1.5 font-semibold">112.80</td><td class="py-1 px-2 border-x border-outline-variant font-semibold text-on-surface bg-surface-container-low">24,900</td><td class="py-1 px-1.5 font-semibold" style="background-color: #FEF9E7;">148.10</td><td class="py-1 px-1.5" style="background-color: #FEF9E7;">147.8 (75)</td><td class="py-1 px-1.5" style="background-color: #FEF9E7;">148.3 (300)</td><td class="py-1 px-1.5" style="background-color: #FEF9E7;">13.6</td><td class="py-1 px-1.5" style="background-color: #FEF9E7;">1.5L</td><td class="py-1 px-1.5" style="background-color: #FEF9E7; color: #16A34A;">+2.0L</td><td class="py-1 px-1.5" style="background-color: #FEF9E7;">54.2L</td></tr></tbody></table></div></div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Symmetric CE/PE layout anchored by a centered strike column and inline spot divider.</p>
+</div>
+<!-- Card 4: OI Horizontal Bar Cell -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-4">
+<div class="flex items-center justify-between border-b border-outline-variant pb-2">
+<span class="font-label-md text-label-md text-on-surface">04 / OI Horizontal Bar Cell</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">CELL SPECIMEN</span>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<!-- Call OI Cell -->
+<div class="space-y-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">CALL OI (MAX RES)</span>
+<div class="relative h-9 rounded-lg bg-surface border overflow-hidden flex items-center justify-end px-2.5" style="border-color: #16A34A; border-width: 1.5px;">
+<div class="absolute inset-y-0 right-0 opacity-25" style="width: 78%; background-color: #16A34A;"></div>
+<span class="relative z-10 font-label-md text-label-md tabular-nums font-semibold" style="color: #16A34A;">84.2L</span>
+</div>
+</div>
+<!-- Put OI Cell -->
+<div class="space-y-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">PUT OI (MAX SUP)</span>
+<div class="relative h-9 rounded-lg bg-surface border overflow-hidden flex items-center justify-start px-2.5" style="border-color: #DC2626; border-width: 1.5px;">
+<div class="absolute inset-y-0 left-0 opacity-25" style="width: 86%; background-color: #DC2626;"></div>
+<span class="relative z-10 font-label-md text-label-md tabular-nums font-semibold" style="color: #DC2626;">91.5L</span>
+</div>
+</div>
+</div><div class="bg-surface border border-outline-variant rounded-lg p-2.5 flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant">NULL FIELD / NULL LEG PLACEHOLDER</span><span class="font-label-md text-label-md tabular-nums" style="color: #64748B;">—</span></div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Directional horizontal fill bars with 1.5px semantic border highlights for Max-OI strikes.</p>
+</div>
+<!-- Card 5: Spot Badge & S/R Cue Badges -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-4">
+<div class="flex items-center justify-between border-b border-outline-variant pb-2">
+<span class="font-label-md text-label-md text-on-surface">05 / Spot Badge &amp; S/R Cue Badges</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">STATUS PILLS</span>
+</div>
+<div class="flex flex-col gap-2.5 bg-surface border border-outline-variant rounded-lg p-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">SPOT</span>
+<span class="px-2.5 py-1 rounded-lg bg-primary text-on-primary font-label-md text-label-md tabular-nums">
+                SPOT 24,520.35 <span style="color: #86EFAC;">+0.42%</span>
+</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">RESISTANCE</span>
+<span class="px-2.5 py-1 rounded-lg border font-label-md text-label-md tabular-nums" style="background-color: #FEE2E2; border-color: #DC2626; color: #DC2626;">
+                RES 24,700 · Max CE OI
+              </span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">SUPPORT</span>
+<span class="px-2.5 py-1 rounded-lg border font-label-md text-label-md tabular-nums" style="background-color: #DCFCE7; border-color: #16A34A; color: #16A34A;">
+                SUP 24,400 · Max PE OI
+              </span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">High-contrast telemetry pills for spot index and option-derived S/R levels.</p>
+</div>
+<!-- Card 6: ITM Marker & Cell Shading -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col justify-between gap-4">
+<div class="flex items-center justify-between border-b border-outline-variant pb-2">
+<span class="font-label-md text-label-md text-on-surface">06 / ITM Marker &amp; Cell Shading</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">MONEYNESS</span>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="rounded-lg border border-outline-variant p-3 space-y-2" style="background-color: #FEF9E7;">
+<div class="flex items-center justify-between">
+<span class="px-1.5 py-0.5 rounded bg-tertiary-fixed-dim font-label-sm text-label-sm text-on-tertiary-fixed font-semibold">ITM</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">#FEF9E7</span>
+</div>
+<div class="font-label-md text-label-md tabular-nums text-on-surface font-semibold">184.20</div>
+</div>
+<div class="rounded-lg border border-outline-variant p-3 space-y-2 bg-surface-container-lowest">
+<div class="flex items-center justify-between">
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant">OTM</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">#FFFFFF</span>
+</div>
+<div class="font-label-md text-label-md tabular-nums text-on-surface">92.45</div>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Warm cream surface tinting for In-The-Money contracts vs pure white OTM cells.</p>
+</div>
+</div>
+</section>
+<!-- SECTION B — PHASE 4 ATOMIC ELEMENTS -->
+<section class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface">Section B — Phase 4 Atomic Elements</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">4 TOKEN PANELS • BOTTOM ROW</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- Panel 1: Typography Scale -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 space-y-3">
+<div class="flex items-center justify-between border-b border-outline-variant pb-2">
+<span class="font-label-md text-label-md text-on-surface">01 / Typography Scale</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">INTER + MONO</span>
+</div>
+<div class="space-y-2.5">
+<div class="flex items-baseline justify-between border-b border-outline-variant pb-1.5">
+<span class="font-title-lg text-title-lg text-on-surface">Title 18px</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Inter 600</span>
+</div>
+<div class="flex items-baseline justify-between border-b border-outline-variant pb-1.5">
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Section 12px</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Inter 600</span>
+</div>
+<div class="flex items-baseline justify-between border-b border-outline-variant pb-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">COLUMN 11PX</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Inter 500</span>
+</div>
+<div class="flex items-baseline justify-between border-b border-outline-variant pb-1.5">
+<span class="font-headline-sm text-headline-sm tabular-nums text-on-surface" style="font-family: 'JetBrains Mono', monospace;">24,520.35</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Spot 20px</span>
+</div>
+<div class="flex items-baseline justify-between border-b border-outline-variant pb-1.5">
+<span class="font-label-md text-label-md tabular-nums font-bold text-on-surface">24,700</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Strike 13px</span>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="font-label-md text-label-md tabular-nums text-on-surface">142.65</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Cell 12px</span>
+</div>
+</div>
+</div>
+<!-- Panel 2: Tabular Number Formatting -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 space-y-3">
+<div class="flex items-center justify-between border-b border-outline-variant pb-2">
+<span class="font-label-md text-label-md text-on-surface">02 / Tabular Numbers</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">ALIGNED</span>
+</div>
+<div class="bg-surface border border-outline-variant rounded-lg p-3 space-y-1.5 font-label-md text-label-md tabular-nums">
+<div class="flex justify-between">
+<span class="text-on-surface-variant">Spot</span>
+<span class="text-on-surface font-semibold">24,520.35</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface-variant">Strike</span>
+<span class="text-on-surface font-semibold">24,700</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface-variant">LTP</span>
+<span class="text-on-surface">142.65</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface-variant">OI</span>
+<span class="text-on-surface">84.20L</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface-variant">OI Chg (+)</span>
+<span style="color: #16A34A;">+12.40L</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface-variant">OI Chg (-)</span>
+<span style="color: #DC2626;">-3.85L</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface-variant">IV</span>
+<span class="text-on-surface">13.42%</span>
+</div>
+</div>
+</div>
+<!-- Panel 3: Color Tokens -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 space-y-3">
+<div class="flex items-center justify-between border-b border-outline-variant pb-2">
+<span class="font-label-md text-label-md text-on-surface">03 / Color Tokens</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">PALETTE</span>
+</div>
+<div class="grid grid-cols-1 gap-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-4 h-4 rounded border border-outline-variant" style="background-color: #16A34A;"></span>
+<span class="w-4 h-4 rounded border border-outline-variant" style="background-color: #DCFCE7;"></span>
+<span class="font-body-sm text-body-sm text-on-surface">Calls Green</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">#16A34A / #DCFCE7</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-4 h-4 rounded border border-outline-variant" style="background-color: #DC2626;"></span>
+<span class="w-4 h-4 rounded border border-outline-variant" style="background-color: #FEE2E2;"></span>
+<span class="font-body-sm text-body-sm text-on-surface">Puts Red</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">#DC2626 / #FEE2E2</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-4 h-4 rounded border border-outline-variant" style="background-color: #FEF9E7;"></span>
+<span class="font-body-sm text-body-sm text-on-surface">ITM Cream</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">#FEF9E7</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-4 h-4 rounded border border-outline-variant" style="background-color: #0F172A;"></span>
+<span class="w-4 h-4 rounded border border-outline-variant" style="background-color: #475569;"></span>
+<span class="font-body-sm text-body-sm text-on-surface">Neutral Ink</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">#0F172A / #475569</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-4 h-4 rounded border border-outline-variant" style="background-color: #FFFFFF;"></span>
+<span class="w-4 h-4 rounded border border-outline-variant" style="background-color: #F8FAFC;"></span>
+<span class="font-body-sm text-body-sm text-on-surface">Surface</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">#FFFFFF / #F8FAFC</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-4 h-4 rounded border border-outline-variant" style="background-color: #CBD5E1;"></span>
+<span class="font-body-sm text-body-sm text-on-surface">Hairline Border</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">#CBD5E1</span>
+</div>
+</div>
+</div>
+<!-- Panel 4: Buttons & Badges -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 space-y-3">
+<div class="flex items-center justify-between border-b border-outline-variant pb-2">
+<span class="font-label-md text-label-md text-on-surface">04 / Buttons &amp; Badges</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">INTERACTIVE</span>
+</div>
+<div class="space-y-3">
+<div class="flex items-center justify-between gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:opacity-90 active:scale-95 transition-all duration-150" type="button">
+                Center ATM
+              </button>
+<button aria-label="refresh" class="p-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="refresh">refresh</span>
+</button>
+</div>
+<div class="flex items-center gap-1 rounded-lg border border-outline-variant bg-surface p-0.5 w-fit">
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-label-sm text-label-sm" type="button">Default</button>
+<button class="px-2.5 py-1 rounded bg-surface-container font-label-sm text-label-sm text-on-surface" type="button">Hover</button>
+<button class="px-2.5 py-1 rounded font-label-sm text-label-sm text-on-surface-variant" type="button">Active</button>
+</div>
+<div class="flex flex-wrap items-center gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded-lg border font-label-sm text-label-sm" style="background-color: #DCFCE7; border-color: #16A34A; color: #16A34A;">LIVE</span>
+<span class="px-2 py-0.5 rounded-lg bg-tertiary-fixed-dim font-label-sm text-label-sm text-on-tertiary-fixed">ITM</span>
+<span class="px-2 py-0.5 rounded-lg border font-label-sm text-label-sm" style="background-color: #FEE2E2; border-color: #DC2626; color: #DC2626;">RES</span>
+<span class="px-2 py-0.5 rounded-lg border font-label-sm text-label-sm" style="background-color: #DCFCE7; border-color: #16A34A; color: #16A34A;">SUP</span>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 space-y-3"><div class="flex items-center justify-between border-b border-outline-variant pb-2"><span class="font-label-md text-label-md text-on-surface">05 / Error &amp; Status States (D11)</span><span class="font-label-sm text-label-sm text-on-surface-variant">API CONTRACT v1.0</span></div><div class="grid grid-cols-1 md:grid-cols-3 gap-3"><div class="rounded-lg border p-3 flex items-center justify-between gap-2" style="background-color: #FEE2E2; border-color: #DC2626; color: #DC2626;"><span class="font-label-md text-label-md">503 Service Unavailable</span><span class="font-label-sm text-label-sm">{ detail: "no snapshot yet" }</span></div><div class="rounded-lg border p-3 flex items-center justify-between gap-2" style="background-color: #FEF9E7; border-color: #D97706; color: #92400E;"><span class="font-label-md text-label-md">404 Not Found</span><span class="font-label-sm text-label-sm">{ detail: "unknown symbol" }</span></div><div class="rounded-lg border border-outline-variant bg-surface p-3 flex items-center justify-between gap-2"><span class="font-label-sm text-label-sm text-on-surface-variant">CACHE-CONTROL</span><span class="px-2 py-0.5 rounded-lg border font-label-sm text-label-sm" style="background-color: #DCFCE7; border-color: #16A34A; color: #16A34A;">Polling 10s (no-store)</span></div></div></div></section>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 left-0 w-full h-8 z-50 flex justify-between items-center px-6 bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline">
+<span class="font-label-sm text-label-sm text-primary dark:text-inverse-primary">NSE LIVE FEED • LATENCY 12ms • 15:29:59 IST</span>
+<div class="flex items-center gap-4">
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-150" href="#">System Status</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-150" href="#">API Docs</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-150" href="#">Risk Disclosure</a>
+</div>
+</footer>
+</body></html>

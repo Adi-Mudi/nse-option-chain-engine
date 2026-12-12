@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NSE Option Chain — NIFTY Live Engine</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed": "#271901",
+            "surface-container-highest": "#dae3f0",
+            "surface-container-high": "#dfe9f5",
+            "primary-fixed": "#dae2fd",
+            "tertiary-fixed": "#fcdeb5",
+            "secondary-fixed": "#d5e3fc",
+            "on-surface": "#131d25",
+            "on-surface-variant": "#45464d",
+            "on-secondary-fixed": "#0d1c2e",
+            "on-error-container": "#93000a",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-container": "#98805d",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed": "#131b2e",
+            "on-background": "#131d25",
+            "outline-variant": "#c6c6cd",
+            "inverse-surface": "#28313b",
+            "on-tertiary-fixed-variant": "#574425",
+            "on-secondary-container": "#57657a",
+            "surface-variant": "#dae3f0",
+            "secondary": "#515f74",
+            "primary": "#000000",
+            "on-error": "#ffffff",
+            "primary-fixed-dim": "#bec6e0",
+            "surface-container-low": "#ecf4ff",
+            "on-secondary-fixed-variant": "#3a485b",
+            "on-primary": "#ffffff",
+            "surface": "#f7f9ff",
+            "inverse-primary": "#bec6e0",
+            "on-primary-container": "#7c839b",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed-variant": "#3f465c",
+            "surface-dim": "#d1dbe7",
+            "error-container": "#ffdad6",
+            "outline": "#76777d",
+            "tertiary-container": "#271901",
+            "inverse-on-surface": "#e8f2fe",
+            "secondary-fixed-dim": "#b9c7df",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#dec29a",
+            "primary-container": "#131b2e",
+            "surface-tint": "#565e74",
+            "tertiary": "#000000",
+            "surface-bright": "#f7f9ff",
+            "surface-container": "#e5effb",
+            "background": "#f7f9ff",
+            "secondary-container": "#d5e3fc"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "margin": "1.5rem"
+          },
+          "fontFamily": {
+            "label-md": ["JetBrains Mono"],
+            "title-md": ["Inter"],
+            "title-lg": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-sm": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .itm-fill { background-color: #FEFCE8; }
+    .ce-accent-top { border-top: 2px solid #16A34A; }
+    .pe-accent-top { border-top: 2px solid #DC2626; }
+    .text-bull { color: #15803D; }
+    .bg-bull-soft { background-color: #DCFCE7; }
+    .border-bull { border-color: #16A34A; }
+    .text-bear { color: #B91C1C; }
+    .bg-bear-soft { background-color: #FEE2E2; }
+    .border-bear { border-color: #DC2626; }
+    .oi-bar-ce { background-color: rgba(22, 163, 74, 0.14); }
+    .oi-bar-pe { background-color: rgba(220, 38, 38, 0.14); }
+    .spot-rule { border-top: 2px solid #1E3A8A; }
+    .spot-pill { background-color: #1E3A8A; color: #FFFFFF; }
+    @keyframes spin-once {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-once { animation: spin-once 0.45s ease-out; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- 1. TOP NAVIGATION / HEADER BAR (56px fixed) -->
+<header class="fixed top-0 left-0 w-full h-14 z-50 flex justify-between items-center px-6 bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline">
+<!-- Left: Brand + NIFTY Symbol Badge + Nav Links -->
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center font-label-md text-label-md font-bold">N</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="text-title-md font-title-md text-primary dark:text-inverse-primary tracking-tight">NSE Option Chain</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high border border-outline-variant font-label-sm text-label-sm text-on-surface font-semibold">NIFTY</span>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-bull-soft text-bull font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-bull-soft border border-bull animate-pulse"></span>
+              LIVE
+            </span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant -mt-0.5">NSE INDEX</span>
+</div>
+</div>
+<nav class="hidden md:flex items-center gap-5 ml-2">
+<a class="text-label-md font-label-md text-primary dark:text-inverse-primary border-b-2 border-primary dark:border-inverse-primary pb-1" href="#">Option Chain</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface px-2 py-1 rounded transition-all duration-150 active:scale-95" href="#">FII/DII</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface px-2 py-1 rounded transition-all duration-150 active:scale-95" href="#">OI Analysis</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface px-2 py-1 rounded transition-all duration-150 active:scale-95" href="#">Strategy Builder</a>
+</nav>
+</div>
+<!-- Center: Prominent Spot Price Badge -->
+<div class="flex items-center gap-3 px-3.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">SPOT</span><span class="font-label-md text-label-md text-on-surface font-bold tabular-nums text-base">24,850.25</span></div>
+<!-- Right: Timestamp + Refresh + Trailing Icon Actions -->
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2"><span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums" id="last-updated">fetched_at: 12-Dec-2026 14:00:00 IST</span><span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-surface-container-low border border-outline-variant font-label-sm text-label-sm text-on-surface-variant tabular-nums">Polling 10s</span></div>
+<button class="h-8 px-2.5 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container text-on-surface flex items-center gap-1.5 font-label-sm text-label-sm transition-all duration-150 active:scale-95" id="refresh-btn" title="Refresh Option Chain">
+<span class="material-symbols-outlined text-[16px]" id="refresh-icon">refresh</span>
+<span>Refresh</span>
+</button>
+<div class="h-4 w-px bg-outline-variant mx-0.5"></div>
+<button aria-label="notifications" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all duration-150 active:scale-95">
+<span class="material-symbols-outlined text-[18px]">notifications</span>
+</button>
+<button aria-label="settings" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all duration-150 active:scale-95">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+</button>
+<div class="w-7 h-7 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center font-label-sm text-label-sm text-on-surface font-semibold" title="Institutional Trader Avatar">IT</div>
+</div>
+</header>
+<!-- MAIN WORKSPACE -->
+<main class="pt-14 pb-8 min-h-screen flex flex-col">
+<!-- 2. CONTROLS BAR (48px toolbar below header) -->
+<section class="h-12 bg-surface-container-lowest border-b border-outline-variant px-6 flex items-center justify-between gap-4"><div class="flex items-center gap-4"><div class="flex items-center gap-2"><select aria-label="Expiry Selector" class="h-8 pl-2.5 pr-7 rounded border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-on-surface focus:border-primary focus:ring-0"><option selected="">Expiry: 18-Dec-2026</option><option>Expiry: 24-Dec-2026</option><option>Expiry: 31-Dec-2026</option></select><div class="flex items-center gap-1 bg-surface-container-low p-0.5 rounded border border-outline-variant"><button class="expiry-pill px-2.5 py-1 rounded font-label-sm text-label-sm bg-primary text-on-primary transition-all">18-Dec-2026</button><button class="expiry-pill px-2.5 py-1 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-all">24-Dec-2026</button><button class="expiry-pill px-2.5 py-1 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-all">31-Dec-2026</button></div></div><div class="h-4 w-px bg-outline-variant"></div><div class="flex items-center gap-2"><span class="font-label-sm text-label-sm text-on-surface-variant">Strikes:</span><div class="flex items-center bg-surface-container-low p-0.5 rounded border border-outline-variant"><button class="strike-pill px-2.5 py-1 rounded font-label-sm text-label-sm bg-primary text-on-primary transition-all">±10</button><button class="strike-pill px-2.5 py-1 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-all">±20</button><button class="strike-pill px-2.5 py-1 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-all">All</button></div></div></div><div class="flex items-center gap-2.5"><button class="h-8 px-3 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container font-label-sm text-label-sm text-on-surface flex items-center gap-1.5 transition-all active:scale-95" id="center-atm-btn"><span class="material-symbols-outlined text-[15px]">center_focus_strong</span><span>Center ATM</span></button><div class="h-8 px-2.5 rounded bg-bear-soft border border-bear/30 flex items-center gap-1.5 font-label-sm text-label-sm text-bear"><span class="font-semibold">RES 25,000 · Max CE OI</span></div><div class="h-8 px-2.5 rounded bg-bull-soft border border-bull/30 flex items-center gap-1.5 font-label-sm text-label-sm text-bull"><span class="font-semibold">SUP 24,700 · Max PE OI</span></div></div></section>
+<!-- 3. OPTION CHAIN TABLE (main full-width centered-strike grid) -->
+<section class="flex-1 px-6 py-4">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<table class="w-full border-collapse table-fixed"><thead><tr class="border-b border-outline-variant bg-surface-container-low"><th class="ce-accent-top py-2 px-2 text-center font-label-md text-label-md text-bull tracking-wider" colspan="7">CALLS (CE)</th><th class="w-28 py-2 px-2 text-center font-label-md text-label-md text-on-surface bg-surface-container border-x border-outline-variant tracking-wider">STRIKE</th><th class="pe-accent-top py-2 px-2 text-center font-label-md text-label-md text-bear tracking-wider" colspan="7">PUTS (PE)</th></tr><tr class="border-b border-outline-variant bg-surface-container-low font-label-sm text-label-sm text-on-surface-variant"><th class="py-2 px-2 text-right font-medium">OI</th><th class="py-2 px-2 text-right font-medium">OI CHG</th><th class="py-2 px-2 text-right font-medium">VOL</th><th class="py-2 px-2 text-right font-medium">IV %</th><th class="py-2 px-2 text-right font-medium">BID (QTY)</th><th class="py-2 px-2 text-right font-medium">ASK (QTY)</th><th class="py-2 px-2 text-right font-medium">LTP</th><th class="w-28 py-2 px-2 text-center font-semibold text-on-surface bg-surface-container border-x border-outline-variant">PRICE</th><th class="py-2 px-2 text-left font-medium">LTP</th><th class="py-2 px-2 text-left font-medium">BID (QTY)</th><th class="py-2 px-2 text-left font-medium">ASK (QTY)</th><th class="py-2 px-2 text-left font-medium">IV %</th><th class="py-2 px-2 text-left font-medium">VOL</th><th class="py-2 px-2 text-left font-medium">OI CHG</th><th class="py-2 px-2 text-left font-medium">OI</th></tr></thead><tbody class="font-label-sm text-label-sm tabular-nums divide-y divide-outline-variant"><tr class="hover:bg-surface-container/40 transition-colors"><td class="itm-fill py-2 px-2 text-right relative"><div class="absolute inset-y-1 right-0 oi-bar-ce" style="width: 14%;"></div><span class="relative z-10 text-on-surface">4.12L</span></td><td class="itm-fill py-2 px-2 text-right text-bull">+4.2K</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">0.85L</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">14.20%</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">295.10 (50)</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">296.00 (75)</td><td class="itm-fill py-2 px-2 text-right font-semibold text-bull"><span class="mr-1 px-1 py-0.5 rounded bg-tertiary-fixed/60 text-on-tertiary-fixed font-label-sm text-label-sm">ITM</span>295.50</td><td class="py-2 px-2 text-center font-bold text-on-surface bg-surface-container-low border-x border-outline-variant">24,600</td><td class="py-2 px-2 text-left font-semibold text-bear">18.40</td><td class="py-2 px-2 text-left text-on-surface-variant">—</td><td class="py-2 px-2 text-left text-on-surface-variant">—</td><td class="py-2 px-2 text-left text-on-surface-variant">—</td><td class="py-2 px-2 text-left text-on-surface-variant">1.10L</td><td class="py-2 px-2 text-left text-on-surface-variant">—</td><td class="py-2 px-2 text-left relative"><div class="absolute inset-y-1 left-0 oi-bar-pe" style="width: 22%;"></div><span class="relative z-10 text-on-surface">6.40L</span></td></tr><tr class="hover:bg-surface-container/40 transition-colors"><td class="itm-fill py-2 px-2 text-right relative"><div class="absolute inset-y-1 right-0 oi-bar-ce" style="width: 18%;"></div><span class="relative z-10 text-on-surface">5.30L</span></td><td class="itm-fill py-2 px-2 text-right text-bear">-1.8K</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">1.12L</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">13.85%</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">248.00 (100)</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">248.80 (50)</td><td class="itm-fill py-2 px-2 text-right font-semibold text-bull"><span class="mr-1 px-1 py-0.5 rounded bg-tertiary-fixed/60 text-on-tertiary-fixed font-label-sm text-label-sm">ITM</span>248.40</td><td class="py-2 px-2 text-center font-bold text-on-surface bg-surface-container-low border-x border-outline-variant">24,650</td><td class="py-2 px-2 text-left font-semibold text-bear">28.90</td><td class="py-2 px-2 text-left text-on-surface-variant">28.75 (150)</td><td class="py-2 px-2 text-left text-on-surface-variant">29.05 (100)</td><td class="py-2 px-2 text-left text-on-surface-variant">14.10%</td><td class="py-2 px-2 text-left text-on-surface-variant">1.95L</td><td class="py-2 px-2 text-left text-bull">+8.4K</td><td class="py-2 px-2 text-left relative"><div class="absolute inset-y-1 left-0 oi-bar-pe" style="width: 38%;"></div><span class="relative z-10 text-on-surface">11.20L</span></td></tr><tr class="hover:bg-surface-container/40 transition-colors"><td class="itm-fill py-2 px-2 text-right relative"><div class="absolute inset-y-1 right-0 oi-bar-ce" style="width: 28%;"></div><span class="relative z-10 text-on-surface">8.45L</span></td><td class="itm-fill py-2 px-2 text-right text-bear">-3.2K</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">1.84L</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">13.40%</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">202.10 (75)</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">202.70 (125)</td><td class="itm-fill py-2 px-2 text-right font-semibold text-bull"><span class="mr-1 px-1 py-0.5 rounded bg-tertiary-fixed/60 text-on-tertiary-fixed font-label-sm text-label-sm">ITM</span>202.40</td><td class="py-2 px-2 text-center font-bold text-on-surface bg-surface-container-low border-x border-outline-variant">24,700</td><td class="py-2 px-2 text-left font-semibold text-bear">44.15</td><td class="py-2 px-2 text-left text-on-surface-variant">44.00 (200)</td><td class="py-2 px-2 text-left text-on-surface-variant">44.30 (150)</td><td class="py-2 px-2 text-left text-on-surface-variant">13.75%</td><td class="py-2 px-2 text-left text-on-surface-variant">3.40L</td><td class="py-2 px-2 text-left text-bull">+31.2K</td><td class="py-2 px-2 text-left relative outline outline-1 -outline-offset-1 outline-bull bg-bull-soft/30"><div class="absolute inset-y-1 left-0 oi-bar-pe" style="width: 100%;"></div><div class="relative z-10 flex items-center justify-between gap-1"><span class="text-on-surface font-bold">29.40L</span><span class="px-1 py-0.5 rounded bg-bull-soft text-bull font-label-sm text-label-sm font-semibold">SUP</span></div></td></tr><tr class="hover:bg-surface-container/40 transition-colors"><td class="itm-fill py-2 px-2 text-right relative"><div class="absolute inset-y-1 right-0 oi-bar-ce" style="width: 36%;"></div><span class="relative z-10 text-on-surface">10.80L</span></td><td class="itm-fill py-2 px-2 text-right text-bull">+6.1K</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">2.45L</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">12.90%</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">159.20 (50)</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">159.70 (100)</td><td class="itm-fill py-2 px-2 text-right font-semibold text-bull"><span class="mr-1 px-1 py-0.5 rounded bg-tertiary-fixed/60 text-on-tertiary-fixed font-label-sm text-label-sm">ITM</span>159.45</td><td class="py-2 px-2 text-center font-bold text-on-surface bg-surface-container-low border-x border-outline-variant">24,750</td><td class="py-2 px-2 text-left font-semibold text-bear">66.80</td><td class="py-2 px-2 text-left text-on-surface-variant">66.65 (75)</td><td class="py-2 px-2 text-left text-on-surface-variant">66.95 (100)</td><td class="py-2 px-2 text-left text-on-surface-variant">13.40%</td><td class="py-2 px-2 text-left text-on-surface-variant">2.85L</td><td class="py-2 px-2 text-left text-bull">+14.5K</td><td class="py-2 px-2 text-left relative"><div class="absolute inset-y-1 left-0 oi-bar-pe" style="width: 52%;"></div><span class="relative z-10 text-on-surface">15.30L</span></td></tr><tr class="hover:bg-surface-container/40 transition-colors"><td class="itm-fill py-2 px-2 text-right relative"><div class="absolute inset-y-1 right-0 oi-bar-ce" style="width: 52%;"></div><span class="relative z-10 text-on-surface font-semibold">15.42L</span></td><td class="itm-fill py-2 px-2 text-right text-bull">+23.4K</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">4.52L</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">12.40%</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">120.35 (75)</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">120.65 (50)</td><td class="itm-fill py-2 px-2 text-right font-semibold text-bull"><span class="mr-1 px-1 py-0.5 rounded bg-tertiary-fixed/60 text-on-tertiary-fixed font-label-sm text-label-sm">ITM</span>120.50</td><td class="py-2 px-2 text-center font-bold text-on-surface bg-surface-container-low border-x border-outline-variant">24,800</td><td class="py-2 px-2 text-left font-semibold text-bear">95.20</td><td class="py-2 px-2 text-left text-on-surface-variant">95.00 (100)</td><td class="py-2 px-2 text-left text-on-surface-variant">95.40 (125)</td><td class="py-2 px-2 text-left text-on-surface-variant">13.10%</td><td class="py-2 px-2 text-left text-on-surface-variant">3.98L</td><td class="py-2 px-2 text-left text-bear">-12.3K</td><td class="py-2 px-2 text-left relative"><div class="absolute inset-y-1 left-0 oi-bar-pe" style="width: 64%;"></div><span class="relative z-10 text-on-surface font-semibold">18.93L</span></td></tr><tr class="hover:bg-surface-container/40 transition-colors"><td class="itm-fill py-2 px-2 text-right relative"><div class="absolute inset-y-1 right-0 oi-bar-ce" style="width: 62%;"></div><span class="relative z-10 text-on-surface">18.20L</span></td><td class="itm-fill py-2 px-2 text-right text-bull">+11.2K</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">5.10L</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">12.15%</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">88.40 (100)</td><td class="itm-fill py-2 px-2 text-right text-on-surface-variant">88.70 (75)</td><td class="itm-fill py-2 px-2 text-right font-semibold text-bull"><span class="mr-1 px-1 py-0.5 rounded bg-tertiary-fixed/60 text-on-tertiary-fixed font-label-sm text-label-sm">ITM</span>88.55</td><td class="py-2 px-2 text-center font-bold text-on-surface bg-surface-container-low border-x border-outline-variant">24,850</td><td class="py-2 px-2 text-left font-semibold text-bear">131.40</td><td class="py-2 px-2 text-left text-on-surface-variant">131.20 (50)</td><td class="py-2 px-2 text-left text-on-surface-variant">131.60 (75)</td><td class="py-2 px-2 text-left text-on-surface-variant">12.85%</td><td class="py-2 px-2 text-left text-on-surface-variant">4.25L</td><td class="py-2 px-2 text-left text-bull">+9.8K</td><td class="py-2 px-2 text-left relative"><div class="absolute inset-y-1 left-0 oi-bar-pe" style="width: 56%;"></div><span class="relative z-10 text-on-surface">16.50L</span></td></tr><tr class="bg-surface-container-low" id="spot-row"><td class="p-0 relative" colspan="15"><div class="spot-rule w-full flex items-center justify-center relative py-1.5"><span class="spot-pill px-3 py-0.5 rounded-full font-label-sm text-label-sm font-bold tracking-wide tabular-nums">SPOT 24,850.25</span></div></td></tr><tr class="hover:bg-surface-container/40 transition-colors"><td class="py-2 px-2 text-right relative"><div class="absolute inset-y-1 right-0 oi-bar-ce" style="width: 70%;"></div><span class="relative z-10 text-on-surface">21.40L</span></td><td class="py-2 px-2 text-right text-bull">+18.6K</td><td class="py-2 px-2 text-right text-on-surface-variant">5.80L</td><td class="py-2 px-2 text-right text-on-surface-variant">11.95%</td><td class="py-2 px-2 text-right text-on-surface-variant">61.10 (150)</td><td class="py-2 px-2 text-right text-on-surface-variant">61.35 (100)</td><td class="py-2 px-2 text-right font-semibold text-bull">61.20</td><td class="py-2 px-2 text-center font-bold text-on-surface bg-surface-container-low border-x border-outline-variant">24,900</td><td class="itm-fill py-2 px-2 text-left font-semibold text-bear">172.80<span class="ml-1 px-1 py-0.5 rounded bg-tertiary-fixed/60 text-on-tertiary-fixed font-label-sm text-label-sm">ITM</span></td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">172.50 (75)</td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">173.10 (50)</td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">12.60%</td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">2.90L</td><td class="itm-fill py-2 px-2 text-left text-bear">-4.5K</td><td class="itm-fill py-2 px-2 text-left relative"><div class="absolute inset-y-1 left-0 oi-bar-pe" style="width: 38%;"></div><span class="relative z-10 text-on-surface">11.20L</span></td></tr><tr class="hover:bg-surface-container/40 transition-colors"><td class="py-2 px-2 text-right relative"><div class="absolute inset-y-1 right-0 oi-bar-ce" style="width: 58%;"></div><span class="relative z-10 text-on-surface">17.65L</span></td><td class="py-2 px-2 text-right text-bull">+14.2K</td><td class="py-2 px-2 text-right text-on-surface-variant">4.12L</td><td class="py-2 px-2 text-right text-on-surface-variant">11.80%</td><td class="py-2 px-2 text-right text-on-surface-variant">39.80 (100)</td><td class="py-2 px-2 text-right text-on-surface-variant">40.05 (150)</td><td class="py-2 px-2 text-right font-semibold text-bull">39.90</td><td class="py-2 px-2 text-center font-bold text-on-surface bg-surface-container-low border-x border-outline-variant">24,950</td><td class="itm-fill py-2 px-2 text-left font-semibold text-bear">218.50<span class="ml-1 px-1 py-0.5 rounded bg-tertiary-fixed/60 text-on-tertiary-fixed font-label-sm text-label-sm">ITM</span></td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">218.10 (50)</td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">218.90 (100)</td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">12.45%</td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">1.85L</td><td class="itm-fill py-2 px-2 text-left text-bear">-2.1K</td><td class="itm-fill py-2 px-2 text-left relative"><div class="absolute inset-y-1 left-0 oi-bar-pe" style="width: 26%;"></div><span class="relative z-10 text-on-surface">7.80L</span></td></tr><tr class="hover:bg-surface-container/40 transition-colors"><td class="py-2 px-2 text-right relative outline outline-1 -outline-offset-1 outline-bear bg-bear-soft/30"><div class="absolute inset-y-1 right-0 oi-bar-ce" style="width: 100%;"></div><div class="relative z-10 flex items-center justify-between gap-1"><span class="px-1 py-0.5 rounded bg-bear-soft text-bear font-label-sm text-label-sm font-semibold">RES</span><span class="text-on-surface font-bold">31.20L</span></div></td><td class="py-2 px-2 text-right text-bull">+42.5K</td><td class="py-2 px-2 text-right text-on-surface-variant">6.90L</td><td class="py-2 px-2 text-right text-on-surface-variant">11.65%</td><td class="py-2 px-2 text-right text-on-surface-variant">24.10 (200)</td><td class="py-2 px-2 text-right text-on-surface-variant">24.30 (175)</td><td class="py-2 px-2 text-right font-semibold text-bull">24.20</td><td class="py-2 px-2 text-center font-bold text-on-surface bg-surface-container-low border-x border-outline-variant">25,000</td><td class="itm-fill py-2 px-2 text-left font-semibold text-bear">266.10<span class="ml-1 px-1 py-0.5 rounded bg-tertiary-fixed/60 text-on-tertiary-fixed font-label-sm text-label-sm">ITM</span></td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">265.70 (75)</td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">266.50 (50)</td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">12.30%</td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">1.25L</td><td class="itm-fill py-2 px-2 text-left text-bear">-1.4K</td><td class="itm-fill py-2 px-2 text-left relative"><div class="absolute inset-y-1 left-0 oi-bar-pe" style="width: 18%;"></div><span class="relative z-10 text-on-surface">5.40L</span></td></tr><tr class="hover:bg-surface-container/40 transition-colors"><td class="py-2 px-2 text-right relative"><div class="absolute inset-y-1 right-0 oi-bar-ce" style="width: 44%;"></div><span class="relative z-10 text-on-surface">13.50L</span></td><td class="py-2 px-2 text-right text-bull">+9.4K</td><td class="py-2 px-2 text-right text-on-surface-variant">2.60L</td><td class="py-2 px-2 text-right text-on-surface-variant">11.55%</td><td class="py-2 px-2 text-right text-on-surface-variant">14.25 (150)</td><td class="py-2 px-2 text-right text-on-surface-variant">14.45 (100)</td><td class="py-2 px-2 text-right font-semibold text-bull">14.35</td><td class="py-2 px-2 text-center font-bold text-on-surface bg-surface-container-low border-x border-outline-variant">25,050</td><td class="itm-fill py-2 px-2 text-left font-semibold text-bear">314.90<span class="ml-1 px-1 py-0.5 rounded bg-tertiary-fixed/60 text-on-tertiary-fixed font-label-sm text-label-sm">ITM</span></td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">314.40 (50)</td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">315.40 (75)</td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">12.20%</td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">0.92L</td><td class="itm-fill py-2 px-2 text-left text-bear">-0.8K</td><td class="itm-fill py-2 px-2 text-left relative"><div class="absolute inset-y-1 left-0 oi-bar-pe" style="width: 12%;"></div><span class="relative z-10 text-on-surface">3.60L</span></td></tr><tr class="hover:bg-surface-container/40 transition-colors"><td class="py-2 px-2 text-right relative"><div class="absolute inset-y-1 right-0 oi-bar-ce" style="width: 30%;"></div><span class="relative z-10 text-on-surface">9.10L</span></td><td class="py-2 px-2 text-right text-on-surface-variant">—</td><td class="py-2 px-2 text-right text-on-surface-variant">1.45L</td><td class="py-2 px-2 text-right text-on-surface-variant">—</td><td class="py-2 px-2 text-right text-on-surface-variant">—</td><td class="py-2 px-2 text-right text-on-surface-variant">—</td><td class="py-2 px-2 text-right font-semibold text-bull">8.15</td><td class="py-2 px-2 text-center font-bold text-on-surface bg-surface-container-low border-x border-outline-variant">25,100</td><td class="itm-fill py-2 px-2 text-left font-semibold text-bear">364.20<span class="ml-1 px-1 py-0.5 rounded bg-tertiary-fixed/60 text-on-tertiary-fixed font-label-sm text-label-sm">ITM</span></td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">363.70 (50)</td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">364.70 (50)</td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">12.10%</td><td class="itm-fill py-2 px-2 text-left text-on-surface-variant">0.64L</td><td class="itm-fill py-2 px-2 text-left text-bear">-0.4K</td><td class="itm-fill py-2 px-2 text-left relative"><div class="absolute inset-y-1 left-0 oi-bar-pe" style="width: 8%;"></div><span class="relative z-10 text-on-surface">2.15L</span></td></tr></tbody></table>
+</div>
+</section>
+</main>
+<!-- 4. STATUS FOOTER (32px sticky bottom bar) -->
+<footer class="fixed bottom-0 left-0 w-full h-8 z-50 flex justify-between items-center px-6 bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline">
+<div class="flex items-center gap-3 font-label-sm text-label-sm text-on-surface-variant">
+<span class="inline-flex items-center gap-1.5 text-bull font-medium"><span class="w-1.5 h-1.5 rounded-full bg-bull-soft border border-bull animate-pulse"></span> GET /chain/NIFTY • 200 OK • Polling 10s • Mon–Fri 09:15–15:30 IST</span>
+<span class="text-outline-variant">|</span>
+<span class="text-primary dark:text-inverse-primary">NSE LIVE FEED • LATENCY 12ms • 15:29:59 IST</span>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface font-medium tabular-nums">
+      Total CE OI: 6.42 Cr  |  Total PE OI: 7.18 Cr  |  PCR: 1.12
+    </div>
+<div class="flex items-center gap-4 font-label-sm text-label-sm text-on-surface-variant">
+<span>Tabular Figures • NSE F&amp;O</span>
+<div class="flex items-center gap-3">
+<a class="hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150 active:scale-95" href="#">System Status</a>
+<a class="hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150 active:scale-95" href="#">API Docs</a>
+<a class="hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150 active:scale-95" href="#">Risk Disclosure</a>
+</div>
+</div>
+</footer>
+<script>
+    // Interactive Expiry & Strike Window pills
+    document.querySelectorAll('.expiry-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.expiry-pill').forEach(b => {
+          b.classList.remove('bg-primary', 'text-on-primary');
+          b.classList.add('text-on-surface-variant');
+        });
+        btn.classList.add('bg-primary', 'text-on-primary');
+        btn.classList.remove('text-on-surface-variant');
+      });
+    });
+
+    document.querySelectorAll('.strike-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.strike-pill').forEach(b => {
+          b.classList.remove('bg-primary', 'text-on-primary');
+          b.classList.add('text-on-surface-variant');
+        });
+        btn.classList.add('bg-primary', 'text-on-primary');
+        btn.classList.remove('text-on-surface-variant');
+      });
+    });
+
+    // Refresh button micro-interaction
+    const refreshBtn = document.getElementById('refresh-btn');
+    const refreshIcon = document.getElementById('refresh-icon');
+    const lastUpdated = document.getElementById('last-updated');
+    refreshBtn.addEventListener('click', () => {
+      refreshIcon.classList.remove('animate-spin-once');
+      void refreshIcon.offsetWidth;
+      refreshIcon.classList.add('animate-spin-once');
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      lastUpdated.textContent = `Updated ${hh}:${mm}:${ss} IST`;
+    });
+
+    // Center ATM scroll
+    document.getElementById('center-atm-btn').addEventListener('click', () => {
+      document.getElementById('spot-row').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  </script>
+</body></html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NSE Option Chain Engine — API Contract Error, Empty &amp; Null States (v1.0)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-lowest": "#ffffff",
+            "surface-tint": "#565e74",
+            "on-error-container": "#93000a",
+            "surface-container-high": "#dfe9f5",
+            "on-tertiary-container": "#98805d",
+            "tertiary-fixed": "#fcdeb5",
+            "secondary-fixed-dim": "#b9c7df",
+            "primary-container": "#131b2e",
+            "on-secondary": "#ffffff",
+            "error-container": "#ffdad6",
+            "on-surface-variant": "#45464d",
+            "on-tertiary": "#ffffff",
+            "primary-fixed": "#dae2fd",
+            "secondary-container": "#d5e3fc",
+            "primary-fixed-dim": "#bec6e0",
+            "on-primary-fixed-variant": "#3f465c",
+            "surface-container-highest": "#dae3f0",
+            "on-primary-container": "#7c839b",
+            "on-secondary-container": "#57657a",
+            "surface-container-low": "#ecf4ff",
+            "on-tertiary-fixed-variant": "#574425",
+            "on-tertiary-fixed": "#271901",
+            "surface-variant": "#dae3f0",
+            "on-error": "#ffffff",
+            "surface-container": "#e5effb",
+            "inverse-primary": "#bec6e0",
+            "inverse-surface": "#28313b",
+            "on-background": "#131d25",
+            "tertiary-fixed-dim": "#dec29a",
+            "secondary-fixed": "#d5e3fc",
+            "surface": "#f7f9ff",
+            "outline-variant": "#c6c6cd",
+            "primary": "#000000",
+            "on-secondary-fixed": "#0d1c2e",
+            "on-primary": "#ffffff",
+            "tertiary": "#000000",
+            "background": "#f7f9ff",
+            "outline": "#76777d",
+            "tertiary-container": "#271901",
+            "error": "#ba1a1a",
+            "on-surface": "#131d25",
+            "secondary": "#515f74",
+            "inverse-on-surface": "#e8f2fe",
+            "on-secondary-fixed-variant": "#3a485b",
+            "surface-bright": "#f7f9ff",
+            "on-primary-fixed": "#131b2e",
+            "surface-dim": "#d1dbe7"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "margin": "1.5rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Inter"],
+            "label-md": ["JetBrains Mono"],
+            "headline-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "label-sm": ["JetBrains Mono"],
+            "title-lg": ["Inter"],
+            "body-sm": ["Inter"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen">
+<!-- Shared Component: TopNavBar -->
+<header class="fixed top-0 left-0 w-full h-14 z-50 flex justify-between items-center px-6 bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline">
+<div class="flex items-center gap-8">
+<a class="text-title-md font-title-md text-primary dark:text-inverse-primary tracking-tight" href="#">NSE Option Chain</a>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-label-md font-label-md text-primary dark:text-inverse-primary border-b-2 border-primary dark:border-inverse-primary pb-1" href="#">Option Chain</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface px-2 py-1 rounded" href="#">FII/DII</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface px-2 py-1 rounded" href="#">OI Analysis</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-inverse-surface hover:text-on-surface dark:hover:text-inverse-on-surface px-2 py-1 rounded" href="#">Strategy Builder</a>
+</nav>
+</div>
+<div class="flex items-center gap-3">
+<div class="relative w-56">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" data-icon="search">search</span>
+<input class="w-full h-8 pl-8 pr-3 bg-surface-container-lowest border border-outline-variant rounded-lg text-label-md font-label-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary" placeholder="Symbol (e.g. NIFTY)" type="text"/>
+</div>
+<button aria-label="notifications" class="w-8 h-8 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="notifications">notifications</span>
+</button>
+<button aria-label="settings" class="w-8 h-8 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="settings">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full border border-outline-variant bg-surface-container-high overflow-hidden flex items-center justify-center">
+<img alt="Institutional Trader Avatar" class="w-full h-full object-cover" data-alt="Minimalist institutional grayscale avatar silhouette of a financial analyst wearing a clean collared shirt, rendered in flat slate tones on a light neutral background, crisp vector-like wireframe aesthetic matching a low-fidelity enterprise UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBN-eqlX3QPYQFitXA0sfCXXROeoI4DyK6g98WJvjyB6xtm97-jSoCbmAUKSgQ0J9opZ8Iz2Fvf-1McdobitC57R25cgK8wlC0luWkpfCzs6HBI7T-skOcZ9U8xU-sK5Gf2Y15b_oboNum_WXMtL74EDBAC4lNAGU6scDsKkt1UEX0DJGTXZLtB9djL-He6Uc4V2KVZxsN1M6BShFIICvHVctr2dfcO6Ax2ynlKpohXmV1uTHBpJ7yy_l4ZWLd2YQ"/>
+</div>
+</div>
+</header>
+<!-- Main Desktop Specification Canvas (1440px max-width) -->
+<main class="max-w-[1440px] mx-auto pt-20 pb-14 px-6 space-y-6">
+<!-- Specification Header -->
+<div class="flex items-center justify-between border-b border-outline-variant pb-3">
+<div>
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded-lg bg-surface-container-low border border-outline-variant font-label-sm text-label-sm text-on-surface-variant">SPECIFICATION • docs/api_contract.json v1.0</span>
+<span class="px-2 py-0.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-sm text-label-sm text-on-surface">1440×900 DESKTOP</span>
+</div>
+<h1 class="font-headline-sm text-headline-sm text-on-surface mt-1.5">NSE Option Chain Engine — API Contract Error, Empty &amp; Null States</h1>
+</div>
+<div class="text-right font-label-sm text-label-sm text-on-surface-variant">
+<div>4-ZONE DASHBOARD SHELL</div>
+<div>TABULAR PRECISION • ZERO-SHADOW WIREFRAME</div>
+</div>
+</div>
+<!-- =================================================================== -->
+<!-- PANEL 1 — HTTP 503 INITIAL / NO SNAPSHOT STATE                      -->
+<!-- =================================================================== -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<!-- Spec Section Label -->
+<div class="px-4 py-2 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface">PANEL 1 — HTTP 503 INITIAL / NO SNAPSHOT STATE</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Full 4-Zone Dashboard Shell</span>
+</div>
+<!-- Zone 1: Header Bar -->
+<div class="px-4 py-3 bg-surface-container-lowest border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2.5">
+<span class="font-title-lg text-title-lg text-on-surface tracking-tight">NIFTY</span>
+<span class="px-2 py-0.5 rounded-lg bg-tertiary-fixed border border-outline-variant font-label-sm text-label-sm text-on-tertiary-fixed">AWAITING SNAPSHOT</span>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-4 font-label-md text-label-md tabular-nums">
+<span class="text-on-surface-variant">SPOT <strong class="text-on-surface font-semibold">—</strong></span>
+<span class="text-on-surface-variant">fetched_at: <span class="text-on-surface">—</span></span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">Retry in 10s</span>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-md text-label-md text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[15px]" data-icon="refresh">refresh</span>
+<span>Refresh</span>
+</button>
+</div>
+</div>
+<!-- Zone 2: Controls Bar -->
+<div class="px-4 py-2.5 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant">EXPIRY</label>
+<select class="h-8 pl-2.5 pr-8 bg-surface-container border border-outline-variant rounded-lg font-label-md text-label-md text-on-surface-variant cursor-not-allowed opacity-75" disabled="">
+<option>—</option>
+</select>
+</div>
+<button class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-surface-container border border-outline-variant font-label-md text-label-md text-on-surface-variant cursor-not-allowed opacity-75" disabled="" type="button">
+<span class="material-symbols-outlined text-[15px]" data-icon="center_focus_strong">center_focus_strong</span>
+<span>Center ATM</span>
+</button>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">
+          CONTROLS LOCKED UNTIL FIRST SNAPSHOT
+        </div>
+</div>
+<!-- Zone 3: Chain Table Zone (Empty Frame + Centered Status Card) -->
+<div class="p-8 bg-background flex items-center justify-center min-h-[260px]">
+<div class="w-full max-w-lg bg-surface-container-lowest border border-outline-variant rounded-xl p-6 text-center">
+<div class="w-10 h-10 mx-auto mb-3 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[22px]" data-icon="schedule">schedule</span>
+</div>
+<h2 class="font-title-md text-title-md text-on-surface">No Live Snapshot Yet (HTTP 503)</h2>
+<div class="mt-2 inline-block px-2.5 py-1 rounded-lg bg-surface-container-low border border-outline-variant font-label-md text-label-md text-on-surface">
+            { "detail": "no snapshot yet" }
+          </div>
+<p class="mt-3 font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            Backend polls NSE Mon–Fri 09:15–15:30 IST every 10s. Dashboard automatically retries every 10s.
+          </p>
+<div class="mt-4">
+<button class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="sync">sync</span>
+<span>Poll Now</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Zone 4: Status Footer -->
+<div class="px-4 py-2 bg-surface-container-low border-t border-outline-variant flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant tabular-nums">
+<span>GET /chain/NIFTY • 503 Service Unavailable • Next poll in 10s</span>
+<span>STATUS: INITIALIZING</span>
+</div>
+</section>
+<!-- =================================================================== -->
+<!-- PANEL 2 — HTTP 404 UNKNOWN SYMBOL ERROR STATE                       -->
+<!-- =================================================================== -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="px-4 py-2 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface">PANEL 2 — HTTP 404 UNKNOWN SYMBOL ERROR STATE</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Compact Full-Width Error Banner</span>
+</div>
+<div class="p-4 bg-surface-container-lowest">
+<div class="w-full px-4 py-3 rounded-lg bg-error-container border border-error flex items-center justify-between gap-4">
+<div class="flex items-center gap-3 flex-wrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-error text-on-error font-label-md text-label-md">
+<span class="material-symbols-outlined text-[14px]" data-icon="error">error</span>
+<span>HTTP 404</span>
+</span>
+<code class="px-2 py-0.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-md text-label-md text-on-error-container">
+              { "detail": "unknown symbol" }
+            </code>
+<span class="font-body-md text-body-md text-on-error-container">
+              Only NIFTY is supported by GET /chain/{symbol}.
+            </span>
+</div>
+<button class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container active:scale-95 transition-all duration-150" type="button">
+<span>Switch to NIFTY</span>
+<span class="material-symbols-outlined text-[15px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+</section>
+<!-- =================================================================== -->
+<!-- PANEL 3 — NULL LEG & NULL FIELD PLACEHOLDER SPECIMEN (200 OK)       -->
+<!-- =================================================================== -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="px-4 py-2 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="font-label-md text-label-md text-on-surface">PANEL 3 — NULL LEG &amp; NULL FIELD PLACEHOLDER SPECIMEN (200 OK Partial Data)</span>
+<span class="px-2 py-0.5 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-sm text-label-sm text-on-surface-variant">
+            null means render — placeholder, never 0
+          </span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">OptionLeg Null-Handling Rule</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full border-collapse text-right tabular-nums">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant font-label-sm text-label-sm text-on-surface-variant">
+<th class="py-1.5 px-3 text-center border-r border-outline-variant" colspan="6">CALLS (CE)</th>
+<th class="py-1.5 px-3 text-center bg-surface-container border-r border-outline-variant text-on-surface">STRIKE</th>
+<th class="py-1.5 px-3 text-center" colspan="6">PUTS (PE)</th>
+</tr>
+<tr class="bg-surface-container-low border-b border-outline-variant font-label-sm text-label-sm text-on-surface-variant">
+<th class="py-2 px-3">OI</th>
+<th class="py-2 px-3">OI Chg</th>
+<th class="py-2 px-3">Vol</th>
+<th class="py-2 px-3">IV</th>
+<th class="py-2 px-3">Bid (Qty)</th>
+<th class="py-2 px-3 border-r border-outline-variant">Ask (Qty) / LTP</th>
+<th class="py-2 px-3 text-center bg-surface-container border-r border-outline-variant text-on-surface">PRICE</th>
+<th class="py-2 px-3">LTP / Bid (Qty)</th>
+<th class="py-2 px-3">Ask (Qty)</th>
+<th class="py-2 px-3">IV</th>
+<th class="py-2 px-3">Vol</th>
+<th class="py-2 px-3">OI Chg</th>
+<th class="py-2 px-3">OI</th>
+</tr>
+</thead>
+<tbody class="font-label-md text-label-md divide-y divide-outline-variant">
+<!-- Row 1: 24,800 (Populated CE & PE) -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low">
+<td class="py-2.5 px-3 text-on-surface">15.42L</td>
+<td class="py-2.5 px-3 text-on-surface">+1.18L</td>
+<td class="py-2.5 px-3 text-on-surface">4.52L</td>
+<td class="py-2.5 px-3 text-on-surface">13.4%</td>
+<td class="py-2.5 px-3 text-on-surface">120.35 (75)</td>
+<td class="py-2.5 px-3 border-r border-outline-variant text-on-surface">120.65 (50) <span class="ml-1 font-semibold">120.50</span></td>
+<td class="py-2.5 px-3 text-center bg-surface-container border-r border-outline-variant font-semibold text-on-surface">24,800</td>
+<td class="py-2.5 px-3 text-on-surface"><span class="mr-1 font-semibold">84.20</span> 84.10 (150)</td>
+<td class="py-2.5 px-3 text-on-surface">84.35 (100)</td>
+<td class="py-2.5 px-3 text-on-surface">14.1%</td>
+<td class="py-2.5 px-3 text-on-surface">3.89L</td>
+<td class="py-2.5 px-3 text-on-surface">+0.64L</td>
+<td class="py-2.5 px-3 text-on-surface">12.10L</td>
+</tr>
+<!-- Row 2: 24,950 (Standard Populated Row) -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low">
+<td class="py-2.5 px-3 text-on-surface">18.90L</td>
+<td class="py-2.5 px-3 text-on-surface">+2.05L</td>
+<td class="py-2.5 px-3 text-on-surface">6.14L</td>
+<td class="py-2.5 px-3 text-on-surface">13.1%</td>
+<td class="py-2.5 px-3 text-on-surface">64.80 (225)</td>
+<td class="py-2.5 px-3 border-r border-outline-variant text-on-surface">65.05 (150) <span class="ml-1 font-semibold">64.95</span></td>
+<td class="py-2.5 px-3 text-center bg-surface-container border-r border-outline-variant font-semibold text-on-surface">24,950</td>
+<td class="py-2.5 px-3 text-on-surface"><span class="mr-1 font-semibold">112.40</span> 112.20 (75)</td>
+<td class="py-2.5 px-3 text-on-surface">112.55 (75)</td>
+<td class="py-2.5 px-3 text-on-surface">13.8%</td>
+<td class="py-2.5 px-3 text-on-surface">5.02L</td>
+<td class="py-2.5 px-3 text-on-surface">+1.12L</td>
+<td class="py-2.5 px-3 text-on-surface">14.75L</td>
+</tr>
+<!-- Row 3: 25,150 (CE partially null, PE completely null) -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low">
+<td class="py-2.5 px-3 text-on-surface">9.84L</td>
+<td class="py-2.5 px-3 text-on-surface-variant">—</td>
+<td class="py-2.5 px-3 text-on-surface">1.20L</td>
+<td class="py-2.5 px-3 text-on-surface-variant">—</td>
+<td class="py-2.5 px-3 text-on-surface-variant">— (—)</td>
+<td class="py-2.5 px-3 border-r border-outline-variant text-on-surface-variant">— (—) <span class="ml-1 font-semibold text-on-surface">12.40</span></td>
+<td class="py-2.5 px-3 text-center bg-surface-container border-r border-outline-variant font-semibold text-on-surface">25,150</td>
+<td class="py-2.5 px-3 text-on-surface-variant">—</td>
+<td class="py-2.5 px-3 text-on-surface-variant">—</td>
+<td class="py-2.5 px-3 text-on-surface-variant">—</td>
+<td class="py-2.5 px-3 text-on-surface-variant">—</td>
+<td class="py-2.5 px-3 text-on-surface-variant">—</td>
+<td class="py-2.5 px-3 text-on-surface-variant">—</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<!-- Shared Component: Footer -->
+<footer class="fixed bottom-0 left-0 w-full h-8 z-50 flex justify-between items-center px-6 bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline">
+<span class="text-label-sm font-label-sm text-primary dark:text-inverse-primary">NSE LIVE FEED • LATENCY 12ms • 15:29:59 IST</span>
+<div class="flex items-center gap-4">
+<a class="text-label-sm font-label-sm text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface" href="#">System Status</a>
+<a class="text-label-sm font-label-sm text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface" href="#">API Docs</a>
+<a class="text-label-sm font-label-sm text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface" href="#">Risk Disclosure</a>
+</div>
+</footer>
+</body></html>
