@@ -184,3 +184,35 @@ def test_service_uses_custom_symbol():
     service = ChainService(client=client, repository=repo, symbol="BANKNIFTY")
     asyncio.run(service.poll_once(TS))
     assert client.symbols == ["BANKNIFTY"]
+
+
+def test_parse_snapshot_v3_row_with_expiry_array():
+    raw = {
+        "records": {
+            "underlyingValue": 25921.8,
+            "data": [
+                {
+                    "strikePrice": 25900,
+                    "expiryDates": ["15-Dec-2026"],
+                    "CE": {
+                        "lastPrice": 101.2,
+                        "openInterest": 1000,
+                        "changeinOpenInterest": 10,
+                        "impliedVolatility": 11.0,
+                        "totalTradedVolume": 500,
+                        "buyPrice1": 101.0,
+                        "sellPrice1": 101.4,
+                        "buyQuantity1": 12,
+                        "sellQuantity1": 8,
+                    },
+                    "PE": {"lastPrice": 90.0, "openInterest": 900},
+                }
+            ],
+        }
+    }
+    snap = parse_snapshot(raw, "NIFTY", TS)
+    row = snap.chain[0]
+    assert row.expiry == "15-Dec-2026"
+    assert row.ce.bid_price == 101.0
+    assert row.ce.ask_qty == 8
+    assert row.pe.ltp == 90.0

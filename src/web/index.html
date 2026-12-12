@@ -313,6 +313,10 @@ function setStatus(ok, text) {
 }
 
 async function tick() {
+  if (location.protocol === "file:") {
+    setStatus(false, "start server: .venv/bin/python3 -m uvicorn main:app --app-dir src");
+    return;
+  }
   try {
     const resp = await fetch("/chain/NIFTY");
     if (resp.status === 503) {

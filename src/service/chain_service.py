@@ -45,10 +45,10 @@ def _leg_from(raw):
         oi_change=raw.get("changeinOpenInterest"),
         iv=raw.get("impliedVolatility"),
         volume=raw.get("totalTradedVolume"),
-        bid_price=raw.get("bidprice"),
-        ask_price=raw.get("askPrice"),
-        bid_qty=raw.get("bidQty"),
-        ask_qty=raw.get("askQty"),
+        bid_price=raw.get("buyPrice1", raw.get("bidprice")),
+        ask_price=raw.get("sellPrice1", raw.get("askPrice")),
+        bid_qty=raw.get("buyQuantity1", raw.get("bidQty")),
+        ask_qty=raw.get("sellQuantity1", raw.get("askQty")),
     )
 
 
@@ -65,12 +65,22 @@ def parse_snapshot(raw, symbol, fetched_at):
     for item in data:
         if not isinstance(item, dict):
             raise SnapshotSchemaError("row is not an object")
-        if "strikePrice" not in item or "expiryDate" not in item:
-            raise SnapshotSchemaError("row missing strikePrice or expiryDate")
+        if "strikePrice" not in item:
+            raise SnapshotSchemaError("row missing strikePrice")
+        expiry = item.get("expiryDate")
+        if expiry is None:
+            leg_expiry = (item.get("CE") or item.get("PE") or {}).get("expiryDate")
+            dates = item.get("expiryDates")
+            if leg_expiry:
+                expiry = leg_expiry
+            elif isinstance(dates, list) and dates:
+                expiry = dates[0]
+        if expiry is None:
+            raise SnapshotSchemaError("row missing expiryDate")
         rows.append(
             ChainRow(
                 strike=item["strikePrice"],
-                expiry=item["expiryDate"],
+                expiry=expiry,
                 ce=_leg_from(item.get("CE")),
                 pe=_leg_from(item.get("PE")),
             )
