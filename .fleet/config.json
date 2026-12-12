@@ -6,6 +6,43 @@
     "worker": "own-model",
     "reviewer": "captain-model-on-other-cli"
   },
+  "labels": {
+    "initiative": [
+      "initiative:nse-option-chain"
+    ],
+    "type": [
+      "type:feature",
+      "type:defect",
+      "type:enhancement",
+      "type:breaking-change",
+      "type:refactor"
+    ],
+    "priority": [
+      "priority:P1",
+      "priority:P2",
+      "priority:P3",
+      "priority:P4",
+      "priority:P5",
+      "priority:P6",
+      "priority:P7",
+      "priority:P8"
+    ],
+    "stage": [
+      "stage:planned",
+      "stage:active",
+      "stage:review",
+      "stage:done"
+    ],
+    "area": [
+      "area:communication",
+      "area:service",
+      "area:repository",
+      "area:scheduler",
+      "area:api",
+      "area:config",
+      "area:tests"
+    ]
+  },
   "spawn": {
     "start_timeout_ms": "240000"
   },
