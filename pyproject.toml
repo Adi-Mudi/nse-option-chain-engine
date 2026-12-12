@@ -1,0 +1,23 @@
+[project]
+name = "nse-option-chain-engine"
+version = "0.1.0"
+description = "NSE option-chain backend: 3-layer engine polling to a SQLite live snapshot"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "httpx",
+    "apscheduler",
+    "pydantic",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
