@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 *.pyo
 .pytest_cache/
+.IDE_Plans/
 /store
 *.db
 *.db-wal
