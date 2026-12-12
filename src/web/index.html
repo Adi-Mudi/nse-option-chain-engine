@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSE Option Chain — Live</title>
+<style>
+:root {
+  --bg: #f6f8fa;
+  --panel: #ffffff;
+  --border: #d0d7de;
+  --text: #1f2328;
+  --muted: #656d76;
+  --green: #1a7f37;
+  --green-bg: #dafbe1;
+  --red: #cf222e;
+  --red-bg: #ffebe9;
+  --itm-ce: #fff8c5;
+  --itm-pe: #ddf4ff;
+  --accent: #0969da;
+  --bar: #0969da;
+  --bar-pe: #8250df;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+}
+header {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+header h1 { font-size: 16px; margin: 0; font-weight: 600; letter-spacing: .3px; }
+.spot-badge {
+  background: var(--accent);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 6px 14px;
+  border-radius: 8px;
+}
+.meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.status-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--muted); display: inline-block; margin-right: 6px;
+}
+.status-dot.live { background: var(--green); }
+.status-dot.err { background: var(--red); }
+.controls {
+  padding: 10px 24px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+.chip {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 12px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.chip b { color: var(--accent); }
+main { padding: 0 24px 24px; overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+th, td { padding: 7px 10px; text-align: right; white-space: nowrap; }
+th {
+  background: #eef2f6;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--muted);
+  font-weight: 600;
+}
+th.strike, td.strike {
+  text-align: center;
+  background: #f0f3f6;
+  font-weight: 700;
+  border-left: 2px solid var(--border);
+  border-right: 2px solid var(--border);
+  min-width: 90px;
+}
+td.ce-group { background: #fbfcfd; }
+td.pe-group { background: #fbfcfd; }
+td.itm-ce { background: var(--itm-ce); }
+td.itm-pe { background: var(--itm-pe); }
+.pos { color: var(--green); }
+.neg { color: var(--red); }
+.oi-cell { position: relative; min-width: 110px; }
+.oi-bar {
+  position: absolute;
+  left: 0; top: 3px; bottom: 3px;
+  background: var(--bar);
+  opacity: .18;
+  border-radius: 3px;
+}
+.oi-bar.pe { background: var(--bar-pe); }
+.oi-num { position: relative; }
+.row-sr td.strike { background: #fff1e5; color: #9a3412; }
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.badge.s { background: var(--green-bg); color: var(--green); }
+.badge.r { background: var(--red-bg); color: var(--red); }
+footer {
+  padding: 12px 24px 24px;
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+footer b { color: var(--text); }
+.empty {
+  background: var(--panel);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 48px;
+  text-align: center;
+  color: var(--muted);
+  margin-top: 12px;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>NSE OPTION CHAIN</h1>
+  <div class="spot-badge" id="spot">—</div>
+  <div class="meta"><span class="status-dot" id="dot"></span><span id="status">connecting…</span></div>
+  <div class="meta" style="margin-left:auto">Updated <span id="updated">—</span></div>
+</header>
+<div class="controls">
+  <span class="chip">Symbol <b id="symbol">NIFTY</b></span>
+  <span class="chip">Expiry <b id="expiry">—</b></span>
+  <span class="chip">Rows <b id="rows">0</b></span>
+  <span class="chip">Poll <b>10s</b></span>
+</div>
+<main>
+  <div id="table-zone">
+    <div class="empty" id="empty">Waiting for the first live snapshot…</div>
+    <table id="chain" hidden>
+      <thead>
+        <tr>
+          <th colspan="4" style="text-align:center;color:#0969da">CALLS</th>
+          <th class="strike">Strike</th>
+          <th colspan="4" style="text-align:center;color:#8250df">PUTS</th>
+        </tr>
+        <tr>
+          <th>LTP</th><th>OI</th><th>Δ OI</th><th>IV</th>
+          <th class="strike"></th>
+          <th>IV</th><th>Δ OI</th><th>OI</th><th>LTP</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</main>
+<footer>
+  <span>Support (max PE OI) <b id="support">—</b></span>
+  <span>Resistance (max CE OI) <b id="resistance">—</b></span>
+  <span>Spot <b id="foot-spot">—</b></span>
+  <span id="foot-note">Data: SQLite live snapshot via GET /chain/NIFTY</span>
+</footer>
+<script>
+const fmt = (n) => n == null ? "—" : Number(n).toLocaleString("en-IN");
+const fmtLtp = (n) => n == null ? "—" : Number(n).toFixed(2);
+const fmtIv = (n) => n == null ? "—" : Number(n).toFixed(1);
+const signed = (n) => {
+  if (n == null) return "—";
+  const v = Number(n);
+  const s = v.toLocaleString("en-IN");
+  return v > 0 ? "+" + s : s;
+};
+const cls = (n) => n == null ? "" : Number(n) > 0 ? "pos" : Number(n) < 0 ? "neg" : "";
+
+function oiCell(value, max, side) {
+  const pct = max > 0 ? Math.max(2, Math.round((value || 0) / max * 100)) : 0;
+  return `<td class="oi-cell ${side === "pe" ? "pe-group" : "ce-group"}">
+    <span class="oi-bar ${side === "pe" ? "pe" : ""}" style="width:${pct}%"></span>
+    <span class="oi-num">${fmt(value)}</span>
+  </td>`;
+}
+
+function render(data) {
+  const spot = data.spot;
+  const chain = data.chain || [];
+  document.getElementById("spot").textContent = fmtLtp(spot);
+  document.getElementById("symbol").textContent = data.symbol;
+  document.getElementById("rows").textContent = chain.length;
+  document.getElementById("foot-spot").textContent = fmtLtp(spot);
+  const expiries = [...new Set(chain.map(r => r.expiry))];
+  document.getElementById("expiry").textContent = expiries.length === 1 ? expiries[0] : expiries.length + " expiries";
+  const fetched = new Date(data.fetched_at);
+  document.getElementById("updated").textContent = fetched.toLocaleTimeString("en-IN");
+  const maxCe = Math.max(0, ...chain.map(r => (r.ce && r.ce.oi) || 0));
+  const maxPe = Math.max(0, ...chain.map(r => (r.pe && r.pe.oi) || 0));
+  let support = null, resistance = null;
+  chain.forEach(r => {
+    if (r.pe && (support == null || (r.pe.oi || 0) > (support.oi || 0))) support = { strike: r.strike, oi: r.pe.oi };
+    if (r.ce && (resistance == null || (r.ce.oi || 0) > (resistance.oi || 0))) resistance = { strike: r.strike, oi: r.ce.oi };
+  });
+  document.getElementById("support").textContent = support ? fmt(support.strike) : "—";
+  document.getElementById("resistance").textContent = resistance ? fmt(resistance.strike) : "—";
+  const tbody = document.getElementById("tbody");
+  tbody.innerHTML = chain.map(r => {
+    const ce = r.ce || {}, pe = r.pe || {};
+    const ceItm = r.strike < spot ? "itm-ce" : "";
+    const peItm = r.strike > spot ? "itm-pe" : "";
+    const sr = (support && r.strike === support.strike) || (resistance && r.strike === resistance.strike);
+    const badges =
+      (support && r.strike === support.strike ? '<span class="badge s">S</span>' : "") +
+      (resistance && r.strike === resistance.strike ? '<span class="badge r">R</span>' : "");
+    return `<tr class="${sr ? "row-sr" : ""}">
+      <td class="${ceItm}">${fmtLtp(ce.ltp)}</td>
+      ${oiCell(ce.oi, maxCe, "ce")}
+      <td class="ce-group ${cls(ce.oi_change)}">${signed(ce.oi_change)}</td>
+      <td class="ce-group">${fmtIv(ce.iv)}</td>
+      <td class="strike">${fmt(r.strike)}${badges}</td>
+      <td class="pe-group">${fmtIv(pe.iv)}</td>
+      <td class="pe-group ${cls(pe.oi_change)}">${signed(pe.oi_change)}</td>
+      ${oiCell(pe.oi, maxPe, "pe")}
+      <td class="${peItm}">${fmtLtp(pe.ltp)}</td>
+    </tr>`;
+  }).join("");
+  document.getElementById("chain").hidden = chain.length === 0;
+  document.getElementById("empty").hidden = chain.length !== 0;
+}
+
+function setStatus(ok, text) {
+  const dot = document.getElementById("dot");
+  dot.className = "status-dot " + (ok ? "live" : "err");
+  document.getElementById("status").textContent = text;
+}
+
+async function tick() {
+  try {
+    const resp = await fetch("/chain/NIFTY");
+    if (resp.status === 503) {
+      setStatus(false, "waiting for snapshot (market closed?)");
+      return;
+    }
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    const data = await resp.json();
+    render(data);
+    setStatus(true, "live");
+  } catch (err) {
+    setStatus(false, "offline: " + err.message);
+  }
+}
+tick();
+setInterval(tick, 10000);
+</script>
+</body>
+</html>

@@ -80,3 +80,11 @@ def test_chain_rows_sorted_by_strike():
         body = client.get("/chain/NIFTY").json()
     strikes = [r["strike"] for r in body["chain"]]
     assert strikes == sorted(strikes)
+
+
+def test_dashboard_served_at_root():
+    with TestClient(app) as client:
+        resp = client.get("/")
+    assert resp.status_code == 200
+    assert "NSE OPTION CHAIN" in resp.text
+    assert "/chain/NIFTY" in resp.text

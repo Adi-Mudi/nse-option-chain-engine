@@ -1,9 +1,58 @@
+import asyncio
+import os
+import sys
+from contextlib import asynccontextmanager, suppress
+from datetime import datetime
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 
-from service.chain_service import DEFAULT_SYMBOL
+from communication.nse_client import NSEClient, NSEError
+from repository.sqlite_repository import SqliteRepository
+from scheduler import POLL_INTERVAL_SECONDS, market_hours_gate
+from service.chain_service import DEFAULT_SYMBOL, ChainService
 
-app = FastAPI(title="nse-option-chain-engine")
+DB_PATH = os.environ.get("NSE_DB_PATH", "data/live.db")
+WEB_DIR = Path(__file__).resolve().parent / "web"
+
+
+async def poll_loop(service):
+    while True:
+        now = datetime.now()
+        if market_hours_gate(now):
+            try:
+                await service.poll_once(now)
+            except NSEError as exc:
+                print(f"poll failed: {exc}", file=sys.stderr, flush=True)
+            except Exception as exc:
+                print(f"poll crashed: {exc!r}", file=sys.stderr, flush=True)
+        await asyncio.sleep(POLL_INTERVAL_SECONDS)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    task = None
+    if getattr(app.state, "repository", None) is None:
+        Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
+        repository = SqliteRepository(DB_PATH)
+        client = NSEClient(
+            throttle_seconds=float(os.environ.get("NSE_THROTTLE_SECONDS", "3.0"))
+        )
+        service = ChainService(client=client, repository=repository)
+        app.state.repository = repository
+        app.state.service = service
+        task = asyncio.create_task(poll_loop(service))
+    yield
+    if task is not None:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
+
+
+app = FastAPI(title="nse-option-chain-engine", lifespan=lifespan)
 app.state.repository = None
+app.state.service = None
 
 
 @app.get("/chain/{symbol}")
@@ -17,3 +66,8 @@ def latest_chain(symbol: str):
     if snapshot is None:
         raise HTTPException(status_code=503, detail="no snapshot yet")
     return snapshot
+
+
+@app.get("/")
+def dashboard():
+    return FileResponse(WEB_DIR / "index.html")
