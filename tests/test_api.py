@@ -10,8 +10,14 @@ TS = datetime(2026, 12, 12, 10, 30, 0)
 
 
 def make_snapshot():
-    leg_ce = OptionLeg(ltp=120.5, oi=1542300, oi_change=23400, iv=12.4, volume=452100)
-    leg_pe = OptionLeg(ltp=95.2, oi=1893100, oi_change=-12300, iv=13.1, volume=398400)
+    leg_ce = OptionLeg(
+        ltp=120.5, oi=1542300, oi_change=23400, iv=12.4, volume=452100,
+        bid_price=120.35, ask_price=120.65, bid_qty=75, ask_qty=50,
+    )
+    leg_pe = OptionLeg(
+        ltp=95.2, oi=1893100, oi_change=-12300, iv=13.1, volume=398400,
+        bid_price=95.0, ask_price=95.4, bid_qty=100, ask_qty=125,
+    )
     row = ChainRow(strike=24800, expiry="18-Dec-2026", ce=leg_ce, pe=leg_pe)
     return Snapshot(symbol="NIFTY", spot=24850.25, fetched_at=TS, chain=[row])
 
@@ -57,7 +63,11 @@ def test_response_validates_against_contract_schema():
         body = client.get("/chain/NIFTY").json()
     parsed = Contract.model_validate(body)
     assert parsed.chain[0].ce.ltp == 120.5
+    assert parsed.chain[0].ce.oi_change == 23400
     assert parsed.chain[0].pe.oi_change == -12300
+    assert parsed.chain[0].ce.bid_price == 120.35
+    assert parsed.chain[0].ce.ask_qty == 50
+    assert parsed.chain[0].pe.bid_qty == 100
 
 
 def test_response_carries_fetched_at():

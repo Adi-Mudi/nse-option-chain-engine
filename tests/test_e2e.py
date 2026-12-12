@@ -24,6 +24,10 @@ PAYLOAD = {
                     "changeinOpenInterest": 23400,
                     "impliedVolatility": 12.4,
                     "totalTradedVolume": 452100,
+                    "bidprice": 120.35,
+                    "askPrice": 120.65,
+                    "bidQty": 75,
+                    "askQty": 50,
                 },
                 "PE": {
                     "lastPrice": 95.2,
@@ -31,6 +35,10 @@ PAYLOAD = {
                     "changeinOpenInterest": -12300,
                     "impliedVolatility": 13.1,
                     "totalTradedVolume": 398400,
+                    "bidprice": 95.0,
+                    "askPrice": 95.4,
+                    "bidQty": 100,
+                    "askQty": 125,
                 },
             },
             {
@@ -80,6 +88,8 @@ def test_mock_nse_server_full_cycle(tmp_path):
     assert body["spot"] == 24850.25
     assert [row["strike"] for row in body["chain"]] == [24800, 24900]
     assert body["chain"][0]["ce"]["oi"] == 1542300
+    assert body["chain"][0]["ce"]["bid_price"] == 120.35
+    assert body["chain"][0]["ce"]["ask_qty"] == 50
     assert body["chain"][1]["pe"]["oi_change"] == 8000
 
 

@@ -26,6 +26,10 @@ RAW = {
                     "changeinOpenInterest": 23400,
                     "impliedVolatility": 12.4,
                     "totalTradedVolume": 452100,
+                    "bidprice": 120.35,
+                    "askPrice": 120.65,
+                    "bidQty": 75,
+                    "askQty": 50,
                 },
                 "PE": {
                     "lastPrice": 95.2,
@@ -33,6 +37,10 @@ RAW = {
                     "changeinOpenInterest": -12300,
                     "impliedVolatility": 13.1,
                     "totalTradedVolume": 398400,
+                    "bidprice": 95.0,
+                    "askPrice": 95.4,
+                    "bidQty": 100,
+                    "askQty": 125,
                 },
             },
             {
@@ -70,7 +78,13 @@ def test_parse_snapshot_happy_path():
     assert first.ce.oi_change == 23400
     assert first.ce.iv == 12.4
     assert first.ce.volume == 452100
+    assert first.ce.bid_price == 120.35
+    assert first.ce.ask_price == 120.65
+    assert first.ce.bid_qty == 75
+    assert first.ce.ask_qty == 50
     assert first.pe.ltp == 95.2
+    assert first.pe.bid_price == 95.0
+    assert first.pe.ask_qty == 125
 
 
 def test_parse_snapshot_sorts_rows_by_strike():

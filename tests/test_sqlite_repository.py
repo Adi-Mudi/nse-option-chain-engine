@@ -8,7 +8,10 @@ TS2 = datetime(2026, 12, 12, 10, 30, 10)
 
 
 def leg(ltp):
-    return OptionLeg(ltp=ltp, oi=100, oi_change=1, iv=12.0, volume=1000)
+    return OptionLeg(
+        ltp=ltp, oi=100, oi_change=1, iv=12.0, volume=1000,
+        bid_price=99.5, ask_price=100.5, bid_qty=10, ask_qty=20,
+    )
 
 
 def snap(symbol, spot, ts, strikes):
@@ -28,6 +31,10 @@ def test_save_then_get_latest_round_trip(tmp_path):
     assert got.fetched_at == TS1
     assert [r.strike for r in got.chain] == [24800, 24900]
     assert got.chain[0].ce.ltp == 1.0
+    assert got.chain[0].ce.bid_price == 99.5
+    assert got.chain[0].ce.ask_price == 100.5
+    assert got.chain[0].ce.bid_qty == 10
+    assert got.chain[0].pe.ask_qty == 20
 
 
 def test_second_save_replaces_live_rows(tmp_path):

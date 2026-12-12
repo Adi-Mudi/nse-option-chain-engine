@@ -48,6 +48,7 @@ header h1 { font-size: 16px; margin: 0; font-weight: 600; letter-spacing: .3px; 
   padding: 6px 14px;
   border-radius: 8px;
 }
+.spot-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
 .meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .status-dot {
   width: 9px; height: 9px; border-radius: 50%;
@@ -82,13 +83,14 @@ table {
   border-radius: 10px;
   overflow: hidden;
   font-variant-numeric: tabular-nums;
+  font-size: 13px;
 }
-th, td { padding: 7px 10px; text-align: right; white-space: nowrap; }
+th, td { padding: 6px 8px; text-align: right; white-space: nowrap; }
 th {
   background: #eef2f6;
   font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: .6px;
+  letter-spacing: .5px;
   color: var(--muted);
   font-weight: 600;
 }
@@ -98,7 +100,7 @@ th.strike, td.strike {
   font-weight: 700;
   border-left: 2px solid var(--border);
   border-right: 2px solid var(--border);
-  min-width: 90px;
+  min-width: 96px;
 }
 td.ce-group { background: #fbfcfd; }
 td.pe-group { background: #fbfcfd; }
@@ -106,7 +108,7 @@ td.itm-ce { background: var(--itm-ce); }
 td.itm-pe { background: var(--itm-pe); }
 .pos { color: var(--green); }
 .neg { color: var(--red); }
-.oi-cell { position: relative; min-width: 110px; }
+.oi-cell { position: relative; min-width: 96px; }
 .oi-bar {
   position: absolute;
   left: 0; top: 3px; bottom: 3px;
@@ -116,6 +118,8 @@ td.itm-pe { background: var(--itm-pe); }
 }
 .oi-bar.pe { background: var(--bar-pe); }
 .oi-num { position: relative; }
+.bidask { color: var(--muted); font-size: 12px; }
+.bidask b { color: var(--text); font-weight: 600; }
 .row-sr td.strike { background: #fff1e5; color: #9a3412; }
 .badge {
   display: inline-block;
@@ -129,7 +133,7 @@ td.itm-pe { background: var(--itm-pe); }
 .badge.s { background: var(--green-bg); color: var(--green); }
 .badge.r { background: var(--red-bg); color: var(--red); }
 footer {
-  padding: 12px 24px 24px;
+  padding: 12px 24px 8px;
   display: flex;
   gap: 24px;
   flex-wrap: wrap;
@@ -147,19 +151,35 @@ footer b { color: var(--text); }
   color: var(--muted);
   margin-top: 12px;
 }
+details.glossary {
+  margin: 8px 24px 28px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+}
+details.glossary summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+details.glossary table { border: none; margin-top: 10px; font-size: 12.5px; }
+details.glossary th, details.glossary td { padding: 5px 10px; text-align: left; }
+details.glossary th { background: #f6f8fa; }
+details.glossary td:first-child { font-weight: 700; white-space: nowrap; }
 </style>
 </head>
 <body>
 <header>
   <h1>NSE OPTION CHAIN</h1>
-  <div class="spot-badge" id="spot">—</div>
+  <div>
+    <div class="spot-label">Underlying Value</div>
+    <div class="spot-badge" id="spot">—</div>
+  </div>
   <div class="meta"><span class="status-dot" id="dot"></span><span id="status">connecting…</span></div>
   <div class="meta" style="margin-left:auto">Updated <span id="updated">—</span></div>
 </header>
 <div class="controls">
   <span class="chip">Symbol <b id="symbol">NIFTY</b></span>
   <span class="chip">Expiry <b id="expiry">—</b></span>
-  <span class="chip">Rows <b id="rows">0</b></span>
+  <span class="chip">Strikes <b id="rows">0</b></span>
   <span class="chip">Poll <b>10s</b></span>
 </div>
 <main>
@@ -168,14 +188,14 @@ footer b { color: var(--text); }
     <table id="chain" hidden>
       <thead>
         <tr>
-          <th colspan="4" style="text-align:center;color:#0969da">CALLS</th>
-          <th class="strike">Strike</th>
-          <th colspan="4" style="text-align:center;color:#8250df">PUTS</th>
+          <th colspan="7" style="text-align:center;color:#0969da">CALLS (CE)</th>
+          <th class="strike">Strike Price</th>
+          <th colspan="7" style="text-align:center;color:#8250df">PUTS (PE)</th>
         </tr>
         <tr>
-          <th>LTP</th><th>OI</th><th>Δ OI</th><th>IV</th>
+          <th>LTP</th><th>OI</th><th>Chg OI</th><th>Volume</th><th>IV</th><th>Bid Px×Qty</th><th>Ask Px×Qty</th>
           <th class="strike"></th>
-          <th>IV</th><th>Δ OI</th><th>OI</th><th>LTP</th>
+          <th>LTP</th><th>OI</th><th>Chg OI</th><th>Volume</th><th>IV</th><th>Bid Px×Qty</th><th>Ask Px×Qty</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
@@ -185,9 +205,30 @@ footer b { color: var(--text); }
 <footer>
   <span>Support (max PE OI) <b id="support">—</b></span>
   <span>Resistance (max CE OI) <b id="resistance">—</b></span>
-  <span>Spot <b id="foot-spot">—</b></span>
-  <span id="foot-note">Data: SQLite live snapshot via GET /chain/NIFTY</span>
+  <span>Underlying <b id="foot-spot">—</b></span>
+  <span id="foot-note">Source: GET /chain/NIFTY — SQLite live snapshot</span>
 </footer>
+<details class="glossary">
+  <summary>Parameter guide — what each column tells you</summary>
+  <table>
+    <thead>
+      <tr><th>Parameter</th><th>Full form</th><th>What it tells us</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>OI</td><td>Open Interest</td><td>Total outstanding contracts</td></tr>
+      <tr><td>Change in OI</td><td>Change in Open Interest</td><td>Fresh positions added or positions closed</td></tr>
+      <tr><td>Volume</td><td>Trading Volume</td><td>Number of contracts traded</td></tr>
+      <tr><td>IV</td><td>Implied Volatility</td><td>Market's expected volatility</td></tr>
+      <tr><td>LTP</td><td>Last Traded Price</td><td>Current option premium</td></tr>
+      <tr><td>Bid Price</td><td>Best buying price</td><td>Available buyer price</td></tr>
+      <tr><td>Ask Price</td><td>Best selling price</td><td>Available seller price</td></tr>
+      <tr><td>Bid Quantity</td><td>Buy quantity</td><td>Buying orders available</td></tr>
+      <tr><td>Ask Quantity</td><td>Sell quantity</td><td>Selling orders available</td></tr>
+      <tr><td>Strike Price</td><td>Exercise price</td><td>Contract strike</td></tr>
+      <tr><td>Underlying Value</td><td>Spot/index value</td><td>Current underlying index level</td></tr>
+    </tbody>
+  </table>
+</details>
 <script>
 const fmt = (n) => n == null ? "—" : Number(n).toLocaleString("en-IN");
 const fmtLtp = (n) => n == null ? "—" : Number(n).toFixed(2);
@@ -205,6 +246,12 @@ function oiCell(value, max, side) {
   return `<td class="oi-cell ${side === "pe" ? "pe-group" : "ce-group"}">
     <span class="oi-bar ${side === "pe" ? "pe" : ""}" style="width:${pct}%"></span>
     <span class="oi-num">${fmt(value)}</span>
+  </td>`;
+}
+
+function bidAskCell(price, qty, side) {
+  return `<td class="bidask ${side === "pe" ? "pe-group" : "ce-group"}">
+    <b>${fmtLtp(price)}</b> × ${fmt(qty)}
   </td>`;
 }
 
@@ -241,12 +288,18 @@ function render(data) {
       <td class="${ceItm}">${fmtLtp(ce.ltp)}</td>
       ${oiCell(ce.oi, maxCe, "ce")}
       <td class="ce-group ${cls(ce.oi_change)}">${signed(ce.oi_change)}</td>
+      <td class="ce-group">${fmt(ce.volume)}</td>
       <td class="ce-group">${fmtIv(ce.iv)}</td>
+      ${bidAskCell(ce.bid_price, ce.bid_qty, "ce")}
+      ${bidAskCell(ce.ask_price, ce.ask_qty, "ce")}
       <td class="strike">${fmt(r.strike)}${badges}</td>
-      <td class="pe-group">${fmtIv(pe.iv)}</td>
-      <td class="pe-group ${cls(pe.oi_change)}">${signed(pe.oi_change)}</td>
-      ${oiCell(pe.oi, maxPe, "pe")}
       <td class="${peItm}">${fmtLtp(pe.ltp)}</td>
+      ${oiCell(pe.oi, maxPe, "pe")}
+      <td class="pe-group ${cls(pe.oi_change)}">${signed(pe.oi_change)}</td>
+      <td class="pe-group">${fmt(pe.volume)}</td>
+      <td class="pe-group">${fmtIv(pe.iv)}</td>
+      ${bidAskCell(pe.bid_price, pe.bid_qty, "pe")}
+      ${bidAskCell(pe.ask_price, pe.ask_qty, "pe")}
     </tr>`;
   }).join("");
   document.getElementById("chain").hidden = chain.length === 0;

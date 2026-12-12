@@ -11,10 +11,21 @@ def _field(leg, name):
     return getattr(leg, name)
 
 
-def _leg(ltp, oi, oi_change, iv, volume):
-    if ltp is None and oi is None and oi_change is None and iv is None and volume is None:
+def _leg(ltp, oi, oi_change, iv, volume, bid_price, ask_price, bid_qty, ask_qty):
+    values = (ltp, oi, oi_change, iv, volume, bid_price, ask_price, bid_qty, ask_qty)
+    if all(value is None for value in values):
         return None
-    return OptionLeg(ltp=ltp, oi=oi, oi_change=oi_change, iv=iv, volume=volume)
+    return OptionLeg(
+        ltp=ltp,
+        oi=oi,
+        oi_change=oi_change,
+        iv=iv,
+        volume=volume,
+        bid_price=bid_price,
+        ask_price=ask_price,
+        bid_qty=bid_qty,
+        ask_qty=ask_qty,
+    )
 
 
 class SqliteRepository:
@@ -54,6 +65,24 @@ class SqliteRepository:
                 )
                 """
             )
+            existing = {
+                row[1]
+                for row in self._conn.execute("PRAGMA table_info(live_chain)")
+            }
+            for column in (
+                "ce_bid_price",
+                "ce_ask_price",
+                "ce_bid_qty",
+                "ce_ask_qty",
+                "pe_bid_price",
+                "pe_ask_price",
+                "pe_bid_qty",
+                "pe_ask_qty",
+            ):
+                if column not in existing:
+                    self._conn.execute(
+                        f"ALTER TABLE live_chain ADD COLUMN {column} REAL"
+                    )
 
     def save(self, snapshot):
         with self._lock, self._conn:
@@ -73,8 +102,11 @@ class SqliteRepository:
                     INSERT INTO live_chain
                         (symbol, strike, expiry,
                          ce_ltp, ce_oi, ce_oi_change, ce_iv, ce_volume,
-                         pe_ltp, pe_oi, pe_oi_change, pe_iv, pe_volume)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         pe_ltp, pe_oi, pe_oi_change, pe_iv, pe_volume,
+                         ce_bid_price, ce_ask_price, ce_bid_qty, ce_ask_qty,
+                         pe_bid_price, pe_ask_price, pe_bid_qty, pe_ask_qty)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                            ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         snapshot.symbol,
@@ -90,6 +122,14 @@ class SqliteRepository:
                         _field(row.pe, "oi_change"),
                         _field(row.pe, "iv"),
                         _field(row.pe, "volume"),
+                        _field(row.ce, "bid_price"),
+                        _field(row.ce, "ask_price"),
+                        _field(row.ce, "bid_qty"),
+                        _field(row.ce, "ask_qty"),
+                        _field(row.pe, "bid_price"),
+                        _field(row.pe, "ask_price"),
+                        _field(row.pe, "bid_qty"),
+                        _field(row.pe, "ask_qty"),
                     ),
                 )
 
@@ -105,7 +145,9 @@ class SqliteRepository:
                 """
                 SELECT strike, expiry,
                        ce_ltp, ce_oi, ce_oi_change, ce_iv, ce_volume,
-                       pe_ltp, pe_oi, pe_oi_change, pe_iv, pe_volume
+                       pe_ltp, pe_oi, pe_oi_change, pe_iv, pe_volume,
+                       ce_bid_price, ce_ask_price, ce_bid_qty, ce_ask_qty,
+                       pe_bid_price, pe_ask_price, pe_bid_qty, pe_ask_qty
                 FROM live_chain WHERE symbol = ? ORDER BY strike
                 """,
                 (symbol,),
@@ -116,8 +158,10 @@ class SqliteRepository:
                     ChainRow(
                         strike=record[0],
                         expiry=record[1],
-                        ce=_leg(record[2], record[3], record[4], record[5], record[6]),
-                        pe=_leg(record[7], record[8], record[9], record[10], record[11]),
+                        ce=_leg(record[2], record[3], record[4], record[5], record[6],
+                                record[12], record[13], record[14], record[15]),
+                        pe=_leg(record[7], record[8], record[9], record[10], record[11],
+                                record[16], record[17], record[18], record[19]),
                     )
                 )
             return Snapshot(

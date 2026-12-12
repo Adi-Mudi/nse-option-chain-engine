@@ -16,6 +16,10 @@ class OptionLeg(BaseModel):
     oi_change: Optional[int] = None
     iv: Optional[float] = None
     volume: Optional[int] = None
+    bid_price: Optional[float] = None
+    ask_price: Optional[float] = None
+    bid_qty: Optional[int] = None
+    ask_qty: Optional[int] = None
 
 
 class ChainRow(BaseModel):
@@ -41,6 +45,10 @@ def _leg_from(raw):
         oi_change=raw.get("changeinOpenInterest"),
         iv=raw.get("impliedVolatility"),
         volume=raw.get("totalTradedVolume"),
+        bid_price=raw.get("bidprice"),
+        ask_price=raw.get("askPrice"),
+        bid_qty=raw.get("bidQty"),
+        ask_qty=raw.get("askQty"),
     )
 
 
