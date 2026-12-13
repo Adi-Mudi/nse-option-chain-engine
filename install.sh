@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
+if [ ! -f "./pyproject.toml" ] && [ ! -f "$(dirname "$0")/pyproject.toml" ]; then
+  echo "== cloning repository"
+  git clone https://github.com/Adi-Mudi/nse-option-chain-engine.git
+  cd nse-option-chain-engine
+fi
 cd "$(dirname "$0")"
 
 echo "== NSE option-chain engine install"

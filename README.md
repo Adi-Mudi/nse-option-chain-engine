@@ -7,6 +7,12 @@ live snapshot in SQLite, and serves a dashboard with the full chain plus KPI row
 ## Install (one command)
 
 ```bash
+curl -fsSL https://raw.githubusercontent.com/Adi-Mudi/nse-option-chain-engine/dev/install.sh | bash
+```
+
+Alternative (clone first):
+
+```bash
 git clone https://github.com/Adi-Mudi/nse-option-chain-engine.git && cd nse-option-chain-engine && ./install.sh
 ```
 
