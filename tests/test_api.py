@@ -102,3 +102,30 @@ def test_dashboard_served_at_root():
     assert "Max Pain" in resp.text
     assert "ATM Straddle" in resp.text
     assert "kpi-row" in resp.text
+
+
+def test_engine_status_endpoint():
+    with TestClient(app) as client:
+        resp = client.get("/engine/status")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["status"] in ("running", "stopped")
+    assert isinstance(body["market_open"], bool)
+
+
+def test_engine_stop_and_start_roundtrip():
+    with TestClient(app) as client:
+        stopped = client.post("/engine/stop").json()
+        assert stopped["status"] == "stopped"
+        running = client.post("/engine/start").json()
+        assert running["status"] == "running"
+        final = client.get("/engine/status").json()
+        assert final["status"] == "running"
+
+
+def test_dashboard_has_engine_controls():
+    with TestClient(app) as client:
+        resp = client.get("/")
+    assert "btn-engine-start" in resp.text
+    assert "btn-engine-stop" in resp.text
+    assert "/engine/status" in resp.text

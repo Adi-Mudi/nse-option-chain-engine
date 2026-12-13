@@ -19,12 +19,13 @@ WEB_DIR = Path(__file__).resolve().parent / "web"
 STARTUP_FETCH = os.environ.get("NSE_STARTUP_FETCH", "1") == "1"
 
 
-async def poll_loop(service):
+async def poll_loop(service, engine):
     while True:
         now = datetime.now()
-        if market_hours_gate(now):
+        if engine["running"] and market_hours_gate(now):
             try:
-                await service.poll_once(now)
+                snapshot = await service.poll_once(now)
+                engine["last_fetch_at"] = snapshot.fetched_at.isoformat()
             except NSEError as exc:
                 print(f"poll failed: {exc}", file=sys.stderr, flush=True)
             except Exception as exc:
@@ -36,8 +37,10 @@ async def startup_fetch(service):
     try:
         await asyncio.wait_for(service.poll_once(datetime.now()), timeout=90)
         print("startup fetch: snapshot stored", file=sys.stderr, flush=True)
+        return True
     except Exception as exc:
         print(f"startup fetch skipped: {exc!r}", file=sys.stderr, flush=True)
+        return False
 
 
 @asynccontextmanager
@@ -53,12 +56,15 @@ async def lifespan(app: FastAPI):
             browser=browser,
         )
         service = ChainService(client=client, repository=repository)
+        engine = {"running": True, "last_fetch_at": None}
         app.state.repository = repository
         app.state.service = service
         app.state.browser = browser
+        app.state.engine = engine
         if STARTUP_FETCH:
-            await startup_fetch(service)
-        task = asyncio.create_task(poll_loop(service))
+            if await startup_fetch(service):
+                engine["last_fetch_at"] = datetime.now().isoformat()
+        task = asyncio.create_task(poll_loop(service, engine))
     yield
     if task is not None:
         task.cancel()
@@ -73,6 +79,7 @@ app = FastAPI(title="nse-option-chain-engine", lifespan=lifespan)
 app.state.repository = None
 app.state.service = None
 app.state.browser = None
+app.state.engine = {"running": True, "last_fetch_at": None}
 
 
 @app.get("/chain/{symbol}")
@@ -86,6 +93,38 @@ def latest_chain(symbol: str):
     if snapshot is None:
         raise HTTPException(status_code=503, detail="no snapshot yet")
     return snapshot
+
+
+def _engine_state():
+    engine = getattr(app.state, "engine", None)
+    if engine is None:
+        return {"status": "stopped", "market_open": market_hours_gate(datetime.now()), "last_fetch_at": None}
+    return {
+        "status": "running" if engine["running"] else "stopped",
+        "market_open": market_hours_gate(datetime.now()),
+        "last_fetch_at": engine.get("last_fetch_at"),
+    }
+
+
+@app.post("/engine/start")
+def engine_start():
+    engine = getattr(app.state, "engine", None)
+    if engine is not None:
+        engine["running"] = True
+    return _engine_state()
+
+
+@app.post("/engine/stop")
+def engine_stop():
+    engine = getattr(app.state, "engine", None)
+    if engine is not None:
+        engine["running"] = False
+    return _engine_state()
+
+
+@app.get("/engine/status")
+def engine_status():
+    return _engine_state()
 
 
 @app.get("/")

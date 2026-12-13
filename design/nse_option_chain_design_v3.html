@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="design-version" content="v2">
+<meta name="design-version" content="v3">
 <title>NSE Option Chain — Live</title>
 <style>
 :root {
@@ -107,6 +107,33 @@ header h1 { font-size: 16px; margin: 0; font-weight: 600; letter-spacing: .3px; 
 }
 .kpi-sub.pos { color: var(--green); }
 .kpi-sub.neg { color: var(--red); }
+.engine-ctl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.engine-ctl button {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+.engine-ctl button:hover { border-color: var(--accent); color: var(--accent); }
+.engine-ctl button.active-start { background: var(--green); border-color: var(--green); color: #fff; }
+.engine-ctl button.active-stop { background: var(--red); border-color: var(--red); color: #fff; }
+.engine-state {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  min-width: 150px;
+}
+.engine-state b.running { color: var(--green); }
+.engine-state b.stopped { color: var(--red); }
 .chip {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -216,6 +243,11 @@ details.glossary td:first-child { font-weight: 700; white-space: nowrap; }
     <div class="spot-badge" id="spot">—</div>
   </div>
   <div class="meta"><span class="status-dot" id="dot"></span><span id="status">connecting…</span></div>
+  <div class="engine-ctl">
+    <button id="btn-engine-start" type="button">Start</button>
+    <button id="btn-engine-stop" type="button">Stop</button>
+    <span class="engine-state" id="engine-state">engine —</span>
+  </div>
   <div class="meta" style="margin-left:auto">Updated <span id="updated">—</span></div>
 </header>
 <section class="kpi-row" id="kpi-row" hidden>
@@ -453,11 +485,41 @@ function setStatus(ok, text) {
   document.getElementById("status").textContent = text;
 }
 
+async function refreshEngine() {
+  if (location.protocol === "file:") return;
+  try {
+    const resp = await fetch("/engine/status");
+    if (!resp.ok) return;
+    const data = await resp.json();
+    const running = data.status === "running";
+    const state = document.getElementById("engine-state");
+    state.innerHTML =
+      'engine <b class="' + (running ? "running" : "stopped") + '">' +
+      data.status.toUpperCase() + "</b> · market " + (data.market_open ? "OPEN" : "CLOSED");
+    document.getElementById("btn-engine-start").className = running ? "active-start" : "";
+    document.getElementById("btn-engine-stop").className = running ? "" : "active-stop";
+  } catch (err) {
+  }
+}
+
+async function engineCommand(action) {
+  try {
+    await fetch("/engine/" + action, { method: "POST" });
+    await refreshEngine();
+  } catch (err) {
+    setStatus(false, "engine " + action + " failed");
+  }
+}
+
+document.getElementById("btn-engine-start").addEventListener("click", () => engineCommand("start"));
+document.getElementById("btn-engine-stop").addEventListener("click", () => engineCommand("stop"));
+
 async function tick() {
   if (location.protocol === "file:") {
     setStatus(false, "start server: .venv/bin/python3 -m uvicorn main:app --app-dir src");
     return;
   }
+  refreshEngine();
   try {
     const resp = await fetch("/chain/NIFTY");
     if (resp.status === 503) {
