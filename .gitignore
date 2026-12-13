@@ -7,6 +7,7 @@ __pycache__/
 .venv/
 .fleet/registry.json
 .fleet/agy_audit.jsonl
+logs/
 /store
 *.db
 *.db-wal
