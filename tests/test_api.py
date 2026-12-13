@@ -98,3 +98,7 @@ def test_dashboard_served_at_root():
     assert resp.status_code == 200
     assert "NSE OPTION CHAIN" in resp.text
     assert "/chain/NIFTY" in resp.text
+    assert "PCR (OI)" in resp.text
+    assert "Max Pain" in resp.text
+    assert "ATM Straddle" in resp.text
+    assert "kpi-row" in resp.text

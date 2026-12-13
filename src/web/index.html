@@ -65,6 +65,47 @@ header h1 { font-size: 16px; margin: 0; font-weight: 600; letter-spacing: .3px; 
   font-size: 13px;
   color: var(--muted);
 }
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  padding: 12px 24px 0;
+}
+.kpi {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.kpi-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.kpi-value {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kpi-sub {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.kpi-sub.pos { color: var(--green); }
+.kpi-sub.neg { color: var(--red); }
 .chip {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -176,6 +217,17 @@ details.glossary td:first-child { font-weight: 700; white-space: nowrap; }
   <div class="meta"><span class="status-dot" id="dot"></span><span id="status">connecting…</span></div>
   <div class="meta" style="margin-left:auto">Updated <span id="updated">—</span></div>
 </header>
+<section class="kpi-row" id="kpi-row" hidden>
+  <div class="kpi"><span class="kpi-label">PCR (OI)</span><span class="kpi-value" id="kpi-pcr">—</span><span class="kpi-sub" id="kpi-pcr-note">—</span></div>
+  <div class="kpi"><span class="kpi-label">Max Pain</span><span class="kpi-value" id="kpi-maxpain">—</span><span class="kpi-sub">min seller payout</span></div>
+  <div class="kpi"><span class="kpi-label">Support</span><span class="kpi-value" id="kpi-support">—</span><span class="kpi-sub">max PE OI</span></div>
+  <div class="kpi"><span class="kpi-label">Resistance</span><span class="kpi-value" id="kpi-resistance">—</span><span class="kpi-sub">max CE OI</span></div>
+  <div class="kpi"><span class="kpi-label">ATM Straddle</span><span class="kpi-value" id="kpi-straddle">—</span><span class="kpi-sub" id="kpi-atm">—</span></div>
+  <div class="kpi"><span class="kpi-label">ATM IV</span><span class="kpi-value" id="kpi-atmiv">—</span><span class="kpi-sub">CE / PE avg</span></div>
+  <div class="kpi"><span class="kpi-label">Total CE OI</span><span class="kpi-value" id="kpi-ceoi">—</span><span class="kpi-sub" id="kpi-cechg">—</span></div>
+  <div class="kpi"><span class="kpi-label">Total PE OI</span><span class="kpi-value" id="kpi-peoi">—</span><span class="kpi-sub" id="kpi-pechg">—</span></div>
+  <div class="kpi"><span class="kpi-label">Expiry</span><span class="kpi-value" id="kpi-expiry">—</span><span class="kpi-sub" id="kpi-days">—</span></div>
+</section>
 <div class="controls">
   <span class="chip">Symbol <b id="symbol">NIFTY</b></span>
   <span class="chip">Expiry <b id="expiry">—</b></span>
@@ -241,6 +293,93 @@ const signed = (n) => {
 };
 const cls = (n) => n == null ? "" : Number(n) > 0 ? "pos" : Number(n) < 0 ? "neg" : "";
 
+function parseExpiry(s) {
+  if (!s) return null;
+  let m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(s);
+  if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+  m = /^(\d{2})-([A-Za-z]{3})-(\d{4})$/.exec(s);
+  if (m) return new Date(m[2] + " " + m[1] + ", " + m[3]);
+  return null;
+}
+
+function maxPain(chain) {
+  let best = null;
+  let bestPain = Infinity;
+  for (const s of chain) {
+    let pain = 0;
+    for (const k of chain) {
+      if (k.ce) pain += Math.max(0, s.strike - k.strike) * (k.ce.oi || 0);
+      if (k.pe) pain += Math.max(0, k.strike - s.strike) * (k.pe.oi || 0);
+    }
+    if (pain < bestPain) {
+      bestPain = pain;
+      best = s.strike;
+    }
+  }
+  return best;
+}
+
+function renderKpis(data, chain, spot) {
+  document.getElementById("kpi-row").hidden = false;
+  let ceOi = 0, peOi = 0, ceChg = 0, peChg = 0, ceVol = 0, peVol = 0;
+  let support = null, resistance = null;
+  for (const r of chain) {
+    if (r.ce) {
+      ceOi += r.ce.oi || 0;
+      ceChg += r.ce.oi_change || 0;
+      ceVol += r.ce.volume || 0;
+      if (!resistance || (r.ce.oi || 0) > (resistance.oi || 0)) resistance = { strike: r.strike, oi: r.ce.oi || 0 };
+    }
+    if (r.pe) {
+      peOi += r.pe.oi || 0;
+      peChg += r.pe.oi_change || 0;
+      peVol += r.pe.volume || 0;
+      if (!support || (r.pe.oi || 0) > (support.oi || 0)) support = { strike: r.strike, oi: r.pe.oi || 0 };
+    }
+  }
+  const pcr = ceOi > 0 ? peOi / ceOi : null;
+  document.getElementById("kpi-pcr").textContent = pcr == null ? "—" : pcr.toFixed(2);
+  const pcrNote = document.getElementById("kpi-pcr-note");
+  if (pcr == null) {
+    pcrNote.textContent = "—";
+    pcrNote.className = "kpi-sub";
+  } else {
+    pcrNote.textContent = pcr >= 1 ? "bullish bias" : "bearish bias";
+    pcrNote.className = "kpi-sub " + (pcr >= 1 ? "pos" : "neg");
+  }
+  document.getElementById("kpi-maxpain").textContent = fmt(maxPain(chain));
+  document.getElementById("kpi-support").textContent = support ? fmt(support.strike) : "—";
+  document.getElementById("kpi-resistance").textContent = resistance ? fmt(resistance.strike) : "—";
+  let atm = null;
+  for (const r of chain) {
+    if (!atm || Math.abs(r.strike - spot) < Math.abs(atm.strike - spot)) atm = r;
+  }
+  if (atm) {
+    const straddle = (atm.ce ? atm.ce.ltp : null) != null && (atm.pe ? atm.pe.ltp : null) != null
+      ? atm.ce.ltp + atm.pe.ltp : null;
+    document.getElementById("kpi-straddle").textContent = fmtLtp(straddle);
+    document.getElementById("kpi-atm").textContent = "ATM " + fmt(atm.strike);
+    const ivs = [atm.ce && atm.ce.iv, atm.pe && atm.pe.iv].filter((v) => v != null);
+    document.getElementById("kpi-atmiv").textContent =
+      ivs.length ? (ivs.reduce((a, b) => a + b, 0) / ivs.length).toFixed(1) + "%" : "—";
+  }
+  document.getElementById("kpi-ceoi").textContent = fmt(ceOi);
+  document.getElementById("kpi-cechg").textContent = signed(ceChg);
+  document.getElementById("kpi-cechg").className = "kpi-sub " + cls(ceChg);
+  document.getElementById("kpi-peoi").textContent = fmt(peOi);
+  document.getElementById("kpi-pechg").textContent = signed(peChg);
+  document.getElementById("kpi-pechg").className = "kpi-sub " + cls(peChg);
+  const expiry = chain.length ? chain[0].expiry : null;
+  document.getElementById("kpi-expiry").textContent = expiry || "—";
+  const expDate = parseExpiry(expiry);
+  if (expDate) {
+    const days = Math.ceil((expDate - new Date().setHours(0, 0, 0, 0)) / 86400000);
+    document.getElementById("kpi-days").textContent = days >= 0 ? days + " days left" : "expired";
+  } else {
+    document.getElementById("kpi-days").textContent = "—";
+  }
+}
+
 function oiCell(value, max, side) {
   const pct = max > 0 ? Math.max(2, Math.round((value || 0) / max * 100)) : 0;
   return `<td class="oi-cell ${side === "pe" ? "pe-group" : "ce-group"}">
@@ -275,6 +414,7 @@ function render(data) {
   });
   document.getElementById("support").textContent = support ? fmt(support.strike) : "—";
   document.getElementById("resistance").textContent = resistance ? fmt(resistance.strike) : "—";
+  renderKpis(data, chain, spot);
   const tbody = document.getElementById("tbody");
   tbody.innerHTML = chain.map(r => {
     const ce = r.ce || {}, pe = r.pe || {};
